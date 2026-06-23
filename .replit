@@ -1,0 +1,54 @@
+modules = ["web", "python-3.12"]
+
+[deployment]
+router = "application"
+deploymentTarget = "cloudrun"
+run = ["sh", "-c", "cd ClassBoxProject && gunicorn -w 2 -b 0.0.0.0:8080 --timeout 300 --keep-alive 5 main:app"]
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Start application"
+
+[[workflows.workflow]]
+name = "Start application"
+author = "agent"
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd ClassBoxProject && python main.py"
+waitForPort = 5000
+
+[agent]
+stack = "BEST_EFFORT_FALLBACK"
+expertMode = true
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 20000
+
+[[ports]]
+localPort = 5000
+externalPort = 5000
+
+[[ports]]
+localPort = 8080
+externalPort = 80
+
+[nix]
+channel = "stable-25_05"
+
+[userenv]
+
+[userenv.shared]
+SESSION_SECRET_KEY = "0547447e4f83279cf5200df05fb5ba051fef9384e67d17d6952bf6818292135a"

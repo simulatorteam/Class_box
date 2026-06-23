@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Class Box — إضافة محتوى</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Tajawal',sans-serif}
+body{min-height:100vh;background:#050b1a;color:#e2e8f0;overflow-x:hidden}
+#particles{position:fixed;inset:0;pointer-events:none;z-index:0}
+
+.navbar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:66px;background:rgba(5,11,26,.9);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.06)}
+.nav-back{display:flex;align-items:center;gap:7px;color:rgba(255,255,255,.55);text-decoration:none;font-size:13px;font-weight:600;transition:color .2s}
+.nav-back:hover{color:#fff}
+.nav-logo{height:32px;object-fit:contain}
+
+.main{position:relative;z-index:1;padding-top:66px;min-height:100vh}
+
+.page-hd{text-align:center;padding:52px 24px 36px;opacity:0;animation:fadeUp .55s .15s forwards}
+.hd-title{font-size:30px;font-weight:900;color:#fff;margin-bottom:8px}
+.hd-sub{font-size:14px;color:rgba(255,255,255,.38)}
+
+/* ACTION CARDS */
+.actions-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;max-width:860px;margin:0 auto;padding:0 24px 48px}
+.acard{background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.07);border-radius:18px;padding:32px 24px;text-align:center;cursor:pointer;transition:all .3s cubic-bezier(.16,1,.3,1);opacity:0;transform:translateY(22px)}
+.acard.vis{opacity:1;transform:translateY(0)}
+.acard:hover{background:rgba(255,255,255,.07);transform:translateY(-5px)}
+.acard.av:hover{border-color:#3b82f6;box-shadow:0 14px 36px rgba(59,130,246,.18)}
+.acard.al:hover{border-color:#8b5cf6;box-shadow:0 14px 36px rgba(139,92,246,.18)}
+.acard.ab:hover{border-color:#10b981;box-shadow:0 14px 36px rgba(16,185,129,.18)}
+.acard-icon{width:54px;height:54px;border-radius:16px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center}
+.acard.av .acard-icon{background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.25)}
+.acard.al .acard-icon{background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.25)}
+.acard.ab .acard-icon{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.25)}
+.acard.av .acard-icon svg{stroke:#3b82f6}
+.acard.al .acard-icon svg{stroke:#8b5cf6}
+.acard.ab .acard-icon svg{stroke:#10b981}
+.acard-icon svg{width:24px;height:24px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.acard-title{font-size:18px;font-weight:800;color:#fff;margin-bottom:8px}
+.acard-sub{font-size:13px;color:rgba(255,255,255,.35);line-height:1.6;margin-bottom:20px}
+.abtn{display:inline-flex;align-items:center;gap:6px;padding:9px 20px;border-radius:9px;font-size:13px;font-weight:700;font-family:'Tajawal',sans-serif;border:none;cursor:pointer;transition:all .22s}
+.acard.av .abtn{background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff}
+.acard.al .abtn{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff}
+.acard.ab .abtn{background:linear-gradient(135deg,#059669,#10b981);color:#fff}
+.abtn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+
+/* ─── MY CONTENT SECTION ─── */
+.my-section{max-width:940px;margin:0 auto;padding:0 24px 80px;opacity:0;animation:fadeUp .55s .4s forwards}
+.section-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.section-title{font-size:19px;font-weight:800;color:#fff;display:flex;align-items:center;gap:10px}
+.section-title span{font-size:13px;font-weight:600;padding:3px 11px;border-radius:20px;background:rgba(99,102,241,.15);color:#818cf8;border:1px solid rgba(99,102,241,.25)}
+.hint-txt{font-size:12px;color:rgba(255,255,255,.25);display:flex;align-items:center;gap:5px}
+
+.my-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+
+/* content card */
+.mcard{
+  position:relative;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:15px;padding:18px 18px 14px;
+  cursor:pointer;
+  transition:all .28s cubic-bezier(.16,1,.3,1);
+  user-select:none;-webkit-user-select:none;
+  opacity:0;transform:translateY(16px);
+  overflow:hidden;
+}
+.mcard.vis{opacity:1;transform:translateY(0)}
+.mcard:hover{background:rgba(255,255,255,.07)}
+.mcard[data-type="video"]{border-right:3px solid #3b82f6}
+.mcard[data-type="link"] {border-right:3px solid #8b5cf6}
+.mcard[data-type="book"] {border-right:3px solid #10b981}
+
+/* press ripple */
+.mcard::before{
+  content:'';position:absolute;inset:0;border-radius:15px;
+  background:rgba(255,255,255,.06);
+  opacity:0;transition:opacity .15s;
+}
+.mcard.pressing::before{opacity:1}
+
+/* hold ring animation */
+@keyframes holdRing{from{stroke-dashoffset:220}to{stroke-dashoffset:0}}
+.hold-ring{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:72px;height:72px;pointer-events:none;opacity:0;transition:opacity .12s;
+}
+.hold-ring circle{
+  fill:none;stroke:rgba(255,255,255,.35);stroke-width:2.5;
+  stroke-dasharray:220;stroke-dashoffset:220;stroke-linecap:round;
+  transform-origin:center;transform:rotate(-90deg);
+}
+.mcard.holding .hold-ring{opacity:1}
+.mcard.holding .hold-ring circle{animation:holdRing .6s linear forwards}
+
+.mcard-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;margin-bottom:10px}
+.badge-video{background:rgba(59,130,246,.12);color:#3b82f6}
+.badge-link {background:rgba(139,92,246,.12);color:#8b5cf6}
+.badge-book {background:rgba(16,185,129,.12);color:#10b981}
+
+.mcard-title{font-size:14px;font-weight:700;color:#fff;line-height:1.45;margin-bottom:6px;word-break:break-word}
+.mcard-meta{font-size:11px;color:rgba(255,255,255,.3);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mcard-grade{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;background:rgba(255,255,255,.06);color:rgba(255,255,255,.45)}
+
+/* ─── CONTEXT MENU ─── */
+.ctx-menu{
+  position:fixed;z-index:500;
+  display:flex;flex-direction:column;gap:8px;
+  padding:10px;
+  background:rgba(10,18,38,.96);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:16px;
+  backdrop-filter:blur(20px);
+  box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.04);
+  min-width:190px;
+  opacity:0;transform:scale(.88) translateY(8px);
+  transition:opacity .22s cubic-bezier(.16,1,.3,1),transform .22s cubic-bezier(.16,1,.3,1);
+  pointer-events:none;
+}
+.ctx-menu.open{opacity:1;transform:scale(1) translateY(0);pointer-events:all}
+
+.ctx-btn{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 14px;border-radius:10px;
+  font-size:14px;font-weight:700;font-family:'Tajawal',sans-serif;
+  cursor:pointer;border:none;width:100%;text-align:right;
+  transition:all .18s;
+}
+.ctx-del{background:rgba(239,68,68,.08);color:#f87171;border:1px solid rgba(239,68,68,.15)}
+.ctx-del:hover{background:rgba(239,68,68,.18);transform:translateX(-3px)}
+.ctx-edit{background:rgba(59,130,246,.08);color:#60a5fa;border:1px solid rgba(59,130,246,.15)}
+.ctx-edit:hover{background:rgba(59,130,246,.18);transform:translateX(-3px)}
+.ctx-btn svg{width:16px;height:16px;flex-shrink:0}
+
+.ctx-backdrop{position:fixed;inset:0;z-index:499;display:none}
+.ctx-backdrop.open{display:block}
+
+/* ─── DELETE CONFIRM ─── */
+.del-overlay{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.82);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .22s}
+.del-overlay.open{opacity:1;pointer-events:all}
+.del-box{background:#0b1628;border:1px solid rgba(239,68,68,.18);border-radius:20px;padding:36px 28px;max-width:380px;width:100%;text-align:center;transform:scale(.9) translateY(16px);transition:transform .28s cubic-bezier(.16,1,.3,1)}
+.del-overlay.open .del-box{transform:scale(1) translateY(0)}
+.del-icon{width:60px;height:60px;border-radius:50%;background:rgba(239,68,68,.1);border:2px solid rgba(239,68,68,.2);display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+.del-icon svg{width:26px;height:26px;stroke:#f87171;fill:none;stroke-width:2;stroke-linecap:round}
+.del-title{font-size:18px;font-weight:800;color:#fff;margin-bottom:8px}
+.del-sub{font-size:13px;color:rgba(255,255,255,.4);line-height:1.6;margin-bottom:24px}
+.del-btns{display:flex;gap:10px}
+.del-cancel{flex:1;padding:11px;border-radius:11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:rgba(255,255,255,.6);font-size:14px;font-weight:700;font-family:'Tajawal',sans-serif;cursor:pointer;transition:all .18s}
+.del-cancel:hover{background:rgba(255,255,255,.09)}
+.del-confirm{flex:1;padding:11px;border-radius:11px;background:linear-gradient(135deg,#dc2626,#ef4444);color:#fff;border:none;font-size:14px;font-weight:700;font-family:'Tajawal',sans-serif;cursor:pointer;transition:all .18s}
+.del-confirm:hover{filter:brightness(1.1);transform:translateY(-1px)}
+
+/* ─── UPLOAD / EDIT MODALS ─── */
+.overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .22s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:#0b1628;border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:32px 28px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;transform:scale(.93) translateY(18px);transition:transform .28s cubic-bezier(.16,1,.3,1)}
+.overlay.open .modal{transform:scale(1) translateY(0)}
+
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.mtitle{font-size:18px;font-weight:800;color:#fff;display:flex;align-items:center;gap:9px}
+.mtitle svg{width:18px;height:18px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mclose{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.06);border:none;cursor:pointer;color:rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;transition:all .2s}
+.mclose:hover{background:rgba(239,68,68,.14);color:#f87171}
+.fg{margin-bottom:16px}
+.fl{display:block;font-size:12px;font-weight:600;color:rgba(255,255,255,.5);margin-bottom:7px}
+.fi,.fsel{width:100%;padding:11px 13px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.09);border-radius:10px;color:#fff;font-size:14px;font-family:'Tajawal',sans-serif;outline:none;transition:all .2s}
+.fi::placeholder{color:rgba(255,255,255,.25)}
+.fi:focus,.fsel:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.1);background:rgba(255,255,255,.07)}
+.fsel option{background:#0b1628}
+.grow{display:flex;gap:10px}
+.grow .fg{flex:1}
+.fdrop{border:2px dashed rgba(255,255,255,.1);border-radius:12px;padding:26px 16px;text-align:center;cursor:pointer;transition:all .22s;position:relative}
+.fdrop:hover{border-color:#3b82f6;background:rgba(59,130,246,.04)}
+.fdrop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.fdrop-icon{width:36px;height:36px;margin:0 auto 10px;opacity:.4;display:block}
+.fdrop-text{font-size:12px;color:rgba(255,255,255,.35)}
+.fdrop-name{font-size:12px;color:#10b981;margin-top:6px;min-height:16px}
+.upload-bar{height:3px;background:rgba(255,255,255,.08);border-radius:10px;margin-top:10px;overflow:hidden;display:none}
+.upload-fill{height:100%;width:0%;background:linear-gradient(90deg,#3b82f6,#8b5cf6);border-radius:10px;transition:width .2s}
+.msubmit{width:100%;padding:12px;border:none;border-radius:11px;font-size:15px;font-weight:700;font-family:'Tajawal',sans-serif;cursor:pointer;transition:all .22s;margin-top:6px}
+.msubmit:disabled{opacity:.55;cursor:not-allowed}
+.ms-blue  {background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff}
+.ms-purple{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff}
+.ms-green {background:linear-gradient(135deg,#059669,#10b981);color:#fff}
+.ms-indigo{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff}
+.msubmit:not(:disabled):hover{filter:brightness(1.08);transform:translateY(-1px)}
+.success-msg{display:none;text-align:center;margin-top:12px;padding:11px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25);border-radius:10px;color:#10b981;font-size:13px;font-weight:600}
+.error-msg{display:none;text-align:center;margin-top:12px;padding:11px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.22);border-radius:10px;color:#f87171;font-size:13px;font-weight:600}
+
+/* empty state */
+.my-empty{text-align:center;padding:48px 24px}
+.my-empty svg{width:48px;height:48px;opacity:.18;margin:0 auto 14px;display:block}
+.my-empty p{font-size:14px;color:rgba(255,255,255,.28)}
+
+/* toast */
+.toast{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);
+  z-index:700;background:#0b1628;border:1px solid rgba(255,255,255,.1);
+  border-radius:12px;padding:11px 20px;font-size:13px;font-weight:600;
+  display:flex;align-items:center;gap:8px;
+  box-shadow:0 12px 40px rgba(0,0,0,.6);
+  transition:transform .32s cubic-bezier(.16,1,.3,1),opacity .32s;
+  opacity:0;white-space:nowrap;
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.t-ok{color:#10b981;border-color:rgba(16,185,129,.25)}
+.toast.t-err{color:#f87171;border-color:rgba(239,68,68,.22)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.shake{animation:shake .3s ease}
+@media(max-width:600px){.navbar{padding:0 14px}.modal{padding:22px 16px}.actions-grid{grid-template-columns:1fr}.my-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<nav class="navbar">
+  <a href="/dashboard" class="nav-back">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+    الرئيسية
+  </a>
+  <span style="font-size:15px;font-weight:800;color:#fff">إضافة محتوى</span>
+  <img src="{{ url_for('static', filename='logo.png') }}" class="nav-logo" alt="Class Box">
+</nav>
+
+<main class="main">
+  <div class="page-hd">
+    <h1 class="hd-title">إضافة محتوى تعليمي</h1>
+    <p class="hd-sub">شارك فيديوهاتك وملفاتك وروابطك مع طلابك</p>
+  </div>
+
+  <div class="actions-grid">
+    <div class="acard av" data-delay="0">
+      <div class="acard-icon"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/></svg></div>
+      <h2 class="acard-title">رفع فيديو</h2>
+      <p class="acard-sub">ارفع فيديو تعليمي لطلابك مع تحديد الصف المناسب</p>
+      <button class="abtn" onclick="open_('video')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        رفع فيديو
+      </button>
+    </div>
+    <div class="acard al" data-delay="110">
+      <div class="acard-icon"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
+      <h2 class="acard-title">إضافة رابط</h2>
+      <p class="acard-sub">أضف رابطاً لموقع أو محتوى خارجي مع تحديد الصف</p>
+      <button class="abtn" onclick="open_('link')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        إضافة رابط
+      </button>
+    </div>
+    <div class="acard ab" data-delay="220">
+      <div class="acard-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+      <h2 class="acard-title">رفع كتاب أو ملزمة</h2>
+      <p class="acard-sub">ارفع ملف PDF أو مستنداً لطلابك مع تحديد الصف</p>
+      <button class="abtn" onclick="open_('book')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        رفع ملف
+      </button>
+    </div>
+  </div>
+
+  <!-- MY CONTENT -->
+  <div class="my-section" id="my-section">
+    <div class="section-hd">
+      <h2 class="section-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8 21 12 17 16 21"/></svg>
+        محتواي
+        <span id="count-badge">0</span>
+      </h2>
+      <div class="hint-txt">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        اضغط مطولاً للخيارات
+      </div>
+    </div>
+    <div class="my-grid" id="my-grid"></div>
+  </div>
+</main>
+
+<!-- ─── CONTEXT MENU ─── -->
+<div class="ctx-backdrop" id="ctx-bd"></div>
+<div class="ctx-menu" id="ctx-menu">
+  <button class="ctx-btn ctx-del" id="ctx-del-btn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+    حذف المحتوى
+  </button>
+  <button class="ctx-btn ctx-edit" id="ctx-edit-btn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    تغيير التفاصيل
+  </button>
+</div>
+
+<!-- ─── DELETE CONFIRM ─── -->
+<div class="del-overlay" id="del-overlay">
+  <div class="del-box">
+    <div class="del-icon">
+      <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+    </div>
+    <h2 class="del-title">حذف المحتوى</h2>
+    <p class="del-sub" id="del-sub-txt">هل أنت متأكد من حذف هذا المحتوى؟ لا يمكن التراجع عن هذه العملية.</p>
+    <div class="del-btns">
+      <button class="del-cancel" onclick="closeDel()">إلغاء</button>
+      <button class="del-confirm" id="del-confirm-btn">حذف نهائياً</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── EDIT MODAL ─── -->
+<div class="overlay" id="ov-edit">
+  <div class="modal">
+    <div class="mhead">
+      <span class="mtitle" style="color:#818cf8">
+        <svg viewBox="0 0 24 24" style="stroke:#818cf8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        تغيير التفاصيل
+      </span>
+      <button class="mclose" onclick="closeEdit()">✕</button>
+    </div>
+    <form onsubmit="submitEdit(event)">
+      <input type="hidden" id="edit-id">
+      <input type="hidden" id="edit-type">
+      <div class="fg"><label class="fl">العنوان</label><input class="fi" id="edit-title" type="text" placeholder="عنوان المحتوى" required></div>
+      <div class="fg" id="edit-url-wrap" style="display:none"><label class="fl">الرابط</label><input class="fi" id="edit-url" type="url" placeholder="https://..."></div>
+      <div class="grow">
+        <div class="fg"><label class="fl">المرحلة</label>
+          <select class="fsel" id="edit-stage" onchange="loadEditGrades()" required>
+            <option value="">اختر المرحلة</option>
+            {% for k,v in stages.items() %}<option value="{{ k }}">{{ v.label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="fg"><label class="fl">الصف</label>
+          <select class="fsel" id="edit-grade" required><option value="">اختر الصف</option></select>
+        </div>
+      </div>
+      <button type="submit" class="msubmit ms-indigo" id="sb-edit">حفظ التعديلات</button>
+      <div class="success-msg" id="ok-edit">تم حفظ التعديلات بنجاح ✓</div>
+      <div class="error-msg"   id="er-edit"></div>
+    </form>
+  </div>
+</div>
+
+<!-- ─── UPLOAD MODALS ─── -->
+<!-- VIDEO -->
+<div class="overlay" id="ov-video">
+  <div class="modal">
+    <div class="mhead">
+      <span class="mtitle" style="color:#3b82f6">
+        <svg viewBox="0 0 24 24" style="stroke:#3b82f6"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/></svg>
+        رفع فيديو
+      </span>
+      <button class="mclose" onclick="close_('video')">✕</button>
+    </div>
+    <form onsubmit="submit_(event,'video')">
+      <div class="fg">
+        <label class="fl">ملف الفيديو</label>
+        <div class="fdrop" id="drop-video">
+          <input type="file" id="f-video" accept="video/*" onchange="showName('video')">
+          <svg class="fdrop-icon" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <div class="fdrop-text">اضغط لاختيار الفيديو</div>
+          <div class="fdrop-name" id="fn-video"></div>
+        </div>
+        <div class="upload-bar" id="bar-video"><div class="upload-fill" id="fill-video"></div></div>
+      </div>
+      <div class="fg"><label class="fl">عنوان الفيديو</label><input class="fi" id="ti-video" type="text" placeholder="مثال: شرح درس الكسور" required></div>
+      <div class="grow">
+        <div class="fg"><label class="fl">المرحلة</label><select class="fsel" id="st-video" onchange="loadGrades('video')" required><option value="">اختر المرحلة</option>{% for k in user.stages %}{% if k in stages %}<option value="{{ k }}">{{ stages[k].label }}</option>{% endif %}{% endfor %}</select></div>
+        <div class="fg"><label class="fl">الصف</label><select class="fsel" id="gr-video" required><option value="">اختر الصف</option></select></div>
+      </div>
+      <button type="submit" class="msubmit ms-blue" id="sb-video">رفع الفيديو</button>
+      <div class="success-msg" id="ok-video">تم رفع الفيديو بنجاح ✓</div>
+      <div class="error-msg"   id="er-video"></div>
+    </form>
+  </div>
+</div>
+<!-- LINK -->
+<div class="overlay" id="ov-link">
+  <div class="modal">
+    <div class="mhead">
+      <span class="mtitle" style="color:#8b5cf6">
+        <svg viewBox="0 0 24 24" style="stroke:#8b5cf6"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        إضافة رابط
+      </span>
+      <button class="mclose" onclick="close_('link')">✕</button>
+    </div>
+    <form onsubmit="submit_(event,'link')">
+      <div class="fg"><label class="fl">الرابط</label><input class="fi" id="url-link" type="url" placeholder="https://..." required></div>
+      <div class="fg"><label class="fl">عنوان الرابط</label><input class="fi" id="ti-link" type="text" placeholder="مثال: موقع الشرح التفاعلي" required></div>
+      <div class="grow">
+        <div class="fg"><label class="fl">المرحلة</label><select class="fsel" id="st-link" onchange="loadGrades('link')" required><option value="">اختر المرحلة</option>{% for k in user.stages %}{% if k in stages %}<option value="{{ k }}">{{ stages[k].label }}</option>{% endif %}{% endfor %}</select></div>
+        <div class="fg"><label class="fl">الصف</label><select class="fsel" id="gr-link" required><option value="">اختر الصف</option></select></div>
+      </div>
+      <button type="submit" class="msubmit ms-purple" id="sb-link">إضافة الرابط</button>
+      <div class="success-msg" id="ok-link">تم إضافة الرابط بنجاح ✓</div>
+      <div class="error-msg"   id="er-link"></div>
+    </form>
+  </div>
+</div>
+<!-- BOOK -->
+<div class="overlay" id="ov-book">
+  <div class="modal">
+    <div class="mhead">
+      <span class="mtitle" style="color:#10b981">
+        <svg viewBox="0 0 24 24" style="stroke:#10b981"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        رفع كتاب أو ملزمة
+      </span>
+      <button class="mclose" onclick="close_('book')">✕</button>
+    </div>
+    <form onsubmit="submit_(event,'book')">
+      <div class="fg">
+        <label class="fl">الملف (PDF أو Word أو PowerPoint)</label>
+        <div class="fdrop" id="drop-book">
+          <input type="file" id="f-book" accept=".pdf,.doc,.docx,.ppt,.pptx" onchange="showName('book')">
+          <svg class="fdrop-icon" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <div class="fdrop-text">اضغط لاختيار الملف</div>
+          <div class="fdrop-name" id="fn-book"></div>
+        </div>
+        <div class="upload-bar" id="bar-book"><div class="upload-fill" id="fill-book"></div></div>
+      </div>
+      <div class="fg"><label class="fl">اسم الكتاب أو الملزمة</label><input class="fi" id="ti-book" type="text" placeholder="مثال: مذكرة الرياضيات — الفصل الأول" required></div>
+      <div class="grow">
+        <div class="fg"><label class="fl">المرحلة</label><select class="fsel" id="st-book" onchange="loadGrades('book')" required><option value="">اختر المرحلة</option>{% for k in user.stages %}{% if k in stages %}<option value="{{ k }}">{{ stages[k].label }}</option>{% endif %}{% endfor %}</select></div>
+        <div class="fg"><label class="fl">الصف</label><select class="fsel" id="gr-book" required><option value="">اختر الصف</option></select></div>
+      </div>
+      <button type="submit" class="msubmit ms-green" id="sb-book">رفع الملف</button>
+      <div class="success-msg" id="ok-book">تم رفع الملف بنجاح ✓</div>
+      <div class="error-msg"   id="er-book"></div>
+    </form>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── Particles ── */
+const cv=document.getElementById('particles'),cx=cv.getContext('2d');
+let W=cv.width=innerWidth,H=cv.height=innerHeight;
+window.addEventListener('resize',()=>{W=cv.width=innerWidth;H=cv.height=innerHeight});
+const pts=Array.from({length:48},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.3,vx:(Math.random()-.5)*.26,vy:(Math.random()-.5)*.26,a:Math.random()*.4+.1}));
+(function f(){cx.clearRect(0,0,W,H);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);cx.fillStyle=`rgba(99,130,246,${p.a})`;cx.fill()});requestAnimationFrame(f)})();
+
+document.querySelectorAll('.acard').forEach(c=>setTimeout(()=>c.classList.add('vis'),500+parseInt(c.dataset.delay||0)));
+
+/* ── Teacher data ── */
+const TC = {{ user.classes | tojson }};
+const SD = { {% for k,v in stages.items() %}"{{ k }}":{{ v.grades|tojson }},{% endfor %} };
+const SL = { {% for k,v in stages.items() %}"{{ k }}":"{{ v.label }}",{% endfor %} };
+
+/* ── Grade loaders ── */
+function loadGrades(t){
+  const stg=document.getElementById(`st-${t}`).value;
+  const sel=document.getElementById(`gr-${t}`);
+  sel.innerHTML='<option value="">اختر الصف</option>';
+  if(!stg)return;
+  const gs=TC[stg]||SD[stg]||[];
+  gs.forEach(g=>{const o=document.createElement('option');o.value=o.textContent=g;sel.appendChild(o)});
+}
+function loadEditGrades(cur){
+  const stg=document.getElementById('edit-stage').value;
+  const sel=document.getElementById('edit-grade');
+  sel.innerHTML='<option value="">اختر الصف</option>';
+  if(!stg)return;
+  const gs=SD[stg]||[];
+  gs.forEach(g=>{const o=document.createElement('option');o.value=o.textContent=g;if(g===cur)o.selected=true;sel.appendChild(o)});
+}
+
+function showName(t){
+  const f=document.getElementById(`f-${t}`).files[0];
+  document.getElementById(`fn-${t}`).textContent=f?'تم الاختيار: '+f.name:'';
+}
+
+/* ── Upload modals ── */
+function open_(t){document.getElementById(`ov-${t}`).classList.add('open');document.body.style.overflow='hidden'}
+function close_(t){document.getElementById(`ov-${t}`).classList.remove('open');document.body.style.overflow=''}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o){o.classList.remove('open');document.body.style.overflow=''}}));
+
+function btnLabel(t){return t==='video'?'رفع الفيديو':t==='link'?'إضافة الرابط':'رفع الملف'}
+
+function submit_(e,t){
+  e.preventDefault();
+  const sb=document.getElementById(`sb-${t}`),ok=document.getElementById(`ok-${t}`),er=document.getElementById(`er-${t}`);
+  const bar=document.getElementById(`bar-${t}`),fill=document.getElementById(`fill-${t}`);
+  ok.style.display=er.style.display='none';
+  sb.disabled=true;sb.textContent='جاري الرفع...';
+  if(bar)bar.style.display='block';
+  const fd=new FormData();
+  fd.append('content_type',t);
+  fd.append('title',document.getElementById(`ti-${t}`).value);
+  fd.append('stage',document.getElementById(`st-${t}`).value);
+  fd.append('grade',document.getElementById(`gr-${t}`).value);
+  if(t==='link')fd.append('url',document.getElementById('url-link').value);
+  else{const fi=document.getElementById(`f-${t}`).files[0];if(fi)fd.append('file',fi);}
+  const xhr=new XMLHttpRequest();
+  xhr.open('POST','/api/add-content');
+  xhr.upload.onprogress=function(ev){
+    if(ev.lengthComputable&&fill){const pct=Math.round((ev.loaded/ev.total)*100);fill.style.width=pct+'%';sb.textContent=`جاري الرفع... ${pct}%`;}
+  };
+  xhr.onload=function(){
+    if(fill)fill.style.width='100%';
+    setTimeout(()=>{if(bar)bar.style.display='none';if(fill)fill.style.width='0%'},500);
+    try{
+      const data=JSON.parse(xhr.responseText);
+      if(data.success){
+        ok.style.display='block';
+        e.target.reset();
+        const fn=document.getElementById(`fn-${t}`);if(fn)fn.textContent='';
+        if(data.item) addCardToGrid(data.item);
+        setTimeout(()=>{ok.style.display='none';close_(t);sb.disabled=false;sb.textContent=btnLabel(t)},2000);
+      }else{er.textContent=data.error||'حدث خطأ';er.style.display='block';sb.disabled=false;sb.textContent=btnLabel(t);}
+    }catch{er.textContent='استجابة غير متوقعة';er.style.display='block';sb.disabled=false;sb.textContent=btnLabel(t);}
+  };
+  xhr.onerror=function(){if(bar)bar.style.display='none';er.textContent='انقطع الاتصال';er.style.display='block';sb.disabled=false;sb.textContent=btnLabel(t);};
+  xhr.timeout=0;xhr.send(fd);
+}
+
+/* ── Toast ── */
+let toastTimer;
+function showToast(msg,type='ok'){
+  const el=document.getElementById('toast');
+  el.className='toast t-'+type;
+  el.innerHTML=(type==='ok'?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>')+' '+msg;
+  clearTimeout(toastTimer);
+  setTimeout(()=>el.classList.add('show'),10);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+/* ── Content data store ── */
+let myContent=[];
+
+function typeIcon(t){
+  if(t==='video') return '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
+  if(t==='link')  return '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+  return '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+}
+function typeName(t){return t==='video'?'فيديو':t==='link'?'رابط':'ملف'}
+
+function buildCard(item){
+  const div=document.createElement('div');
+  div.className='mcard';
+  div.dataset.id=item.id;
+  div.dataset.type=item.content_type;
+  div.dataset.title=item.title;
+  div.innerHTML=`
+    <svg class="hold-ring" viewBox="0 0 72 72"><circle cx="36" cy="36" r="34"/></svg>
+    <div class="mcard-badge badge-${item.content_type}">${typeIcon(item.content_type)} ${typeName(item.content_type)}</div>
+    <div class="mcard-title">${item.title}</div>
+    <div class="mcard-meta">
+      <span>${SL[item.stage]||item.stage}</span>
+      <span class="mcard-grade">${item.grade}</span>
+      ${item.created_at?`<span>${item.created_at}</span>`:''}
+    </div>
+  `;
+  attachLongPress(div);
+  return div;
+}
+
+function addCardToGrid(item){
+  myContent.push(item);
+  updateBadge();
+  const grid=document.getElementById('my-grid');
+  const empty=grid.querySelector('.my-empty');
+  if(empty)grid.removeChild(empty);
+  const card=buildCard(item);
+  grid.prepend(card);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>card.classList.add('vis')));
+}
+
+function updateBadge(){
+  document.getElementById('count-badge').textContent=myContent.length;
+}
+
+/* ── Load my content ── */
+function loadMyContent(){
+  fetch('/api/my-content')
+    .then(r=>r.json())
+    .then(data=>{
+      if(!data.success)return;
+      myContent=data.content||[];
+      updateBadge();
+      const grid=document.getElementById('my-grid');
+      grid.innerHTML='';
+      if(myContent.length===0){
+        grid.innerHTML=`<div class="my-empty" style="grid-column:1/-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <p>لم تُضف أي محتوى بعد — ابدأ الآن!</p></div>`;
+        return;
+      }
+      myContent.forEach((item,i)=>{
+        const card=buildCard(item);
+        grid.appendChild(card);
+        setTimeout(()=>card.classList.add('vis'),i*55);
+      });
+    });
+}
+loadMyContent();
+
+/* ── Long-press logic ── */
+let holdTimer=null,activeCard=null,holdFired=false;
+const HOLD_MS=600;
+
+function attachLongPress(card){
+  function startHold(e){
+    holdFired=false;
+    activeCard=card;
+    card.classList.add('pressing');
+    card.classList.add('holding');
+    holdTimer=setTimeout(()=>{
+      holdFired=true;
+      card.classList.remove('holding','pressing');
+      openCtx(card,e);
+    },HOLD_MS);
+  }
+  function cancelHold(){
+    clearTimeout(holdTimer);
+    if(activeCard){activeCard.classList.remove('holding','pressing');}
+  }
+  /* Touch */
+  card.addEventListener('touchstart',e=>{startHold(e.touches[0]);},{passive:true});
+  card.addEventListener('touchend',cancelHold);
+  card.addEventListener('touchmove',cancelHold,{passive:true});
+  /* Mouse */
+  card.addEventListener('mousedown',e=>{if(e.button===0)startHold(e);});
+  card.addEventListener('mouseup',cancelHold);
+  card.addEventListener('mouseleave',cancelHold);
+  card.addEventListener('contextmenu',e=>{e.preventDefault();openCtx(card,e);});
+}
+
+/* ── Context menu ── */
+const ctxMenu=document.getElementById('ctx-menu');
+const ctxBd=document.getElementById('ctx-bd');
+let ctxTargetId=null;
+
+function openCtx(card,e){
+  ctxTargetId=card.dataset.id;
+  ctxMenu.classList.add('open');
+  ctxBd.classList.add('open');
+  /* position */
+  const cx2=e.clientX||e.touches?.[0]?.clientX||(window.innerWidth/2);
+  const cy2=e.clientY||e.touches?.[0]?.clientY||(window.innerHeight/2);
+  let x=cx2, y=cy2+10;
+  requestAnimationFrame(()=>{
+    const mw=ctxMenu.offsetWidth, mh=ctxMenu.offsetHeight;
+    if(x+mw>window.innerWidth-8) x=window.innerWidth-mw-8;
+    if(y+mh>window.innerHeight-8) y=cy2-mh-10;
+    ctxMenu.style.left=x+'px';
+    ctxMenu.style.top=y+'px';
+  });
+}
+function closeCtx(){ctxMenu.classList.remove('open');ctxBd.classList.remove('open');ctxTargetId=null;}
+ctxBd.addEventListener('click',closeCtx);
+
+/* ── Delete flow ── */
+const delOverlay=document.getElementById('del-overlay');
+let pendingDeleteId=null;
+
+document.getElementById('ctx-del-btn').addEventListener('click',()=>{
+  pendingDeleteId=ctxTargetId;
+  const item=myContent.find(c=>c.id===pendingDeleteId);
+  if(item) document.getElementById('del-sub-txt').textContent=`هل تريد حذف "${item.title}" نهائياً؟ لا يمكن التراجع.`;
+  closeCtx();
+  delOverlay.classList.add('open');
+  document.body.style.overflow='hidden';
+});
+
+function closeDel(){delOverlay.classList.remove('open');document.body.style.overflow='';pendingDeleteId=null;}
+delOverlay.addEventListener('click',e=>{if(e.target===delOverlay)closeDel();});
+
+document.getElementById('del-confirm-btn').addEventListener('click',()=>{
+  if(!pendingDeleteId)return;
+  const id=pendingDeleteId;
+  const btn=document.getElementById('del-confirm-btn');
+  btn.disabled=true;btn.textContent='جاري الحذف...';
+  fetch(`/api/delete-content/${id}`,{method:'DELETE'})
+    .then(r=>r.json())
+    .then(data=>{
+      btn.disabled=false;btn.textContent='حذف نهائياً';
+      if(data.success){
+        closeDel();
+        myContent=myContent.filter(c=>c.id!==id);
+        updateBadge();
+        const card=document.querySelector(`.mcard[data-id="${id}"]`);
+        if(card){
+          card.style.transition='all .35s cubic-bezier(.16,1,.3,1)';
+          card.style.transform='scale(0.85)';
+          card.style.opacity='0';
+          setTimeout(()=>{
+            card.remove();
+            if(myContent.length===0){
+              document.getElementById('my-grid').innerHTML=`<div class="my-empty" style="grid-column:1/-1">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <p>لم تُضف أي محتوى بعد — ابدأ الآن!</p></div>`;
+            }
+          },370);
+        }
+        showToast('تم حذف المحتوى بنجاح');
+      }else{
+        closeDel();
+        showToast(data.error||'حدث خطأ أثناء الحذف','err');
+      }
+    })
+    .catch(()=>{btn.disabled=false;btn.textContent='حذف نهائياً';closeDel();showToast('تعذر الاتصال بالسيرفر','err');});
+});
+
+/* ── Edit flow ── */
+document.getElementById('ctx-edit-btn').addEventListener('click',()=>{
+  const id=ctxTargetId;
+  const item=myContent.find(c=>c.id===id);
+  closeCtx();
+  if(!item)return;
+  openEdit(item);
+});
+
+function openEdit(item){
+  document.getElementById('edit-id').value=item.id;
+  document.getElementById('edit-type').value=item.content_type;
+  document.getElementById('edit-title').value=item.title;
+  document.getElementById('ok-edit').style.display='none';
+  document.getElementById('er-edit').style.display='none';
+  const urlWrap=document.getElementById('edit-url-wrap');
+  if(item.content_type==='link'){urlWrap.style.display='block';document.getElementById('edit-url').value=item.url||'';}
+  else{urlWrap.style.display='none';}
+  const stSel=document.getElementById('edit-stage');
+  stSel.value=item.stage||'';
+  loadEditGrades(item.grade);
+  setTimeout(()=>{document.getElementById('edit-grade').value=item.grade||'';},50);
+  document.getElementById('ov-edit').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeEdit(){document.getElementById('ov-edit').classList.remove('open');document.body.style.overflow='';}
+
+function submitEdit(e){
+  e.preventDefault();
+  const id=document.getElementById('edit-id').value;
+  const sb=document.getElementById('sb-edit');
+  const ok=document.getElementById('ok-edit');
+  const er=document.getElementById('er-edit');
+  ok.style.display=er.style.display='none';
+  sb.disabled=true;sb.textContent='جاري الحفظ...';
+  const fd=new FormData();
+  fd.append('title',document.getElementById('edit-title').value);
+  fd.append('stage',document.getElementById('edit-stage').value);
+  fd.append('grade',document.getElementById('edit-grade').value);
+  fd.append('url',document.getElementById('edit-url').value||'');
+  fetch(`/api/edit-content/${id}`,{method:'POST',body:fd})
+    .then(r=>r.json())
+    .then(data=>{
+      sb.disabled=false;sb.textContent='حفظ التعديلات';
+      if(data.success){
+        ok.style.display='block';
+        const idx=myContent.findIndex(c=>c.id===id);
+        if(idx>-1) myContent[idx]=data.item;
+        /* update card UI */
+        const card=document.querySelector(`.mcard[data-id="${id}"]`);
+        if(card && data.item){
+          card.querySelector('.mcard-title').textContent=data.item.title;
+          card.querySelector('.mcard-grade').textContent=data.item.grade;
+          card.dataset.title=data.item.title;
+          const meta=card.querySelector('.mcard-meta');
+          meta.innerHTML=`<span>${SL[data.item.stage]||data.item.stage}</span><span class="mcard-grade">${data.item.grade}</span>${data.item.created_at?`<span>${data.item.created_at}</span>`:''}`;
+          card.style.transition='box-shadow .4s';
+          card.style.boxShadow='0 0 0 2px #818cf8,0 8px 32px rgba(129,140,248,.25)';
+          setTimeout(()=>{card.style.boxShadow='';},900);
+        }
+        setTimeout(()=>{ok.style.display='none';closeEdit();showToast('تم حفظ التعديلات بنجاح');},1600);
+      }else{er.textContent=data.error||'حدث خطأ';er.style.display='block';}
+    })
+    .catch(()=>{sb.disabled=false;sb.textContent='حفظ التعديلات';er.textContent='تعذر الاتصال';er.style.display='block';});
+}
+</script>
+</body>
+</html>

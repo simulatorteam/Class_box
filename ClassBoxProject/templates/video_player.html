@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Class Box — {{ item.title }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Tajawal',sans-serif}
+body{min-height:100vh;background:#050b1a;color:#e2e8f0;overflow-x:hidden}
+
+/* ── NAVBAR ── */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:62px;background:rgba(5,11,26,.96);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.06)}
+.nav-back{display:flex;align-items:center;gap:7px;color:rgba(255,255,255,.5);text-decoration:none;font-size:13px;font-weight:600;transition:color .2s}
+.nav-back:hover{color:#fff}
+.nav-logo{height:30px;object-fit:contain}
+.nav-title{font-size:14px;font-weight:700;color:#fff;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ── LAYOUT ── */
+.page{display:grid;grid-template-columns:1fr 340px;gap:0;padding-top:62px;min-height:100vh}
+@media(max-width:900px){.page{grid-template-columns:1fr}}
+
+/* ── LEFT COLUMN ── */
+.left-col{min-width:0;padding:20px 20px 60px}
+
+/* ── CUSTOM VIDEO PLAYER ── */
+.vp-wrap{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9;width:100%}
+.vp-wrap video{width:100%;height:100%;display:block;background:#000}
+
+/* overlay center play/pause */
+.vp-center-btn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);width:68px;height:68px;border-radius:50%;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;pointer-events:none;transition:transform .18s cubic-bezier(.16,1,.3,1),opacity .18s}
+.vp-center-btn.flash{transform:translate(-50%,-50%) scale(1);opacity:0;animation:centerFlash .5s ease forwards}
+@keyframes centerFlash{0%{transform:translate(-50%,-50%) scale(0.7);opacity:1}60%{transform:translate(-50%,-50%) scale(1.1);opacity:.85}100%{transform:translate(-50%,-50%) scale(1.2);opacity:0}}
+
+/* gradient overlay for controls */
+.vp-gradient{position:absolute;bottom:0;left:0;right:0;height:120px;background:linear-gradient(transparent,rgba(0,0,0,.85));pointer-events:none;transition:opacity .3s}
+
+/* controls bar — JS-only show/hide (no :hover to avoid mobile sticky-hover bug) */
+.vp-controls{position:absolute;bottom:0;left:0;right:0;padding:10px 14px 12px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;transform:translateY(6px)}
+.vp-wrap.show-ctrl .vp-controls{opacity:1;pointer-events:auto;transform:translateY(0)}
+.vp-wrap.show-ctrl .vp-gradient{opacity:1}
+@media(hover:hover){.vp-wrap:hover .vp-controls{opacity:1;pointer-events:auto;transform:translateY(0)}.vp-wrap:hover .vp-gradient{opacity:1}}
+
+/* progress bar */
+.vp-progress{position:relative;height:4px;background:rgba(255,255,255,.22);border-radius:4px;cursor:pointer;margin-bottom:10px;transition:height .15s}
+.vp-progress:hover{height:6px}
+.vp-buffered{position:absolute;top:0;left:0;height:100%;background:rgba(255,255,255,.2);border-radius:4px;pointer-events:none}
+.vp-played{position:absolute;top:0;left:0;height:100%;background:linear-gradient(90deg,#3b82f6,#818cf8);border-radius:4px;pointer-events:none}
+.vp-thumb{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:#fff;transform:translate(-50%,-50%) scale(0);transition:transform .15s;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.vp-progress:hover .vp-thumb{transform:translate(-50%,-50%) scale(1)}
+.vp-time-tip{position:absolute;bottom:18px;background:rgba(0,0,0,.8);color:#fff;font-size:11px;padding:2px 7px;border-radius:5px;pointer-events:none;transform:translateX(-50%);white-space:nowrap;display:none}
+
+/* bottom row */
+.vp-row{display:flex;align-items:center;gap:8px}
+.vp-btn{width:34px;height:34px;border-radius:8px;background:none;border:none;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;transition:background .15s,transform .12s}
+.vp-btn:hover{background:rgba(255,255,255,.12);transform:scale(1.08)}
+.vp-btn svg{width:18px;height:18px;flex-shrink:0}
+.vp-time{font-size:12px;color:rgba(255,255,255,.75);font-weight:600;white-space:nowrap}
+.vp-spacer{flex:1}
+.vp-vol-wrap{display:flex;align-items:center;gap:6px}
+.vp-vol{-webkit-appearance:none;width:70px;height:4px;border-radius:4px;background:rgba(255,255,255,.25);outline:none;cursor:pointer}
+.vp-vol::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fff;cursor:pointer}
+.vp-speed{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:6px;color:#fff;font-size:11px;font-weight:700;font-family:'Tajawal',sans-serif;padding:3px 7px;cursor:pointer;outline:none}
+.vp-speed option{background:#0b1628}
+
+/* ── VIDEO INFO ── */
+.vinfo{margin-top:16px}
+.vinfo-title{font-size:20px;font-weight:800;color:#fff;line-height:1.4;margin-bottom:10px}
+.vinfo-meta{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.vinfo-grade{padding:3px 12px;border-radius:20px;font-size:12px;font-weight:600;background:rgba(59,130,246,.12);color:#60a5fa;border:1px solid rgba(59,130,246,.2)}
+.vinfo-date{font-size:12px;color:rgba(255,255,255,.35)}
+
+/* ── ACTIONS BAR ── */
+.actions-bar{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:20px;flex-wrap:wrap}
+.react-btn{display:flex;align-items:center;gap:7px;padding:8px 18px;border-radius:50px;border:1.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:rgba(255,255,255,.7);font-size:14px;font-weight:700;font-family:'Tajawal',sans-serif;cursor:pointer;transition:all .22s;user-select:none}
+.react-btn svg{width:18px;height:18px;flex-shrink:0;transition:transform .22s}
+.react-btn:hover{background:rgba(255,255,255,.09);transform:translateY(-1px)}
+.react-btn.like-active{background:rgba(59,130,246,.14);border-color:rgba(59,130,246,.4);color:#60a5fa}
+.react-btn.like-active svg{transform:scale(1.15)}
+.react-btn.dislike-active{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.35);color:#f87171}
+.react-btn.dislike-active svg{transform:scale(1.15)}
+.divider{width:1px;height:28px;background:rgba(255,255,255,.1)}
+.views-stat{display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:50px;border:1.5px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:rgba(255,255,255,.5);font-size:14px;font-weight:600}
+.views-stat svg{width:17px;height:17px;opacity:.6}
+.viewers-btn{display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:50px;border:1.5px solid rgba(139,92,246,.25);background:rgba(139,92,246,.08);color:#a78bfa;font-size:13px;font-weight:700;font-family:'Tajawal',sans-serif;cursor:pointer;transition:all .22s}
+.viewers-btn:hover{background:rgba(139,92,246,.16);transform:translateY(-1px)}
+.viewers-btn svg{width:16px;height:16px}
+
+/* ── TEACHER CARD ── */
+.teacher-card{display:flex;align-items:center;gap:12px;padding:14px 16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:14px;margin-bottom:20px;text-decoration:none;transition:background .2s}
+.teacher-card:hover{background:rgba(255,255,255,.07)}
+.tc-photo{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #3b82f6;flex-shrink:0}
+.tc-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;background:rgba(59,130,246,.12);color:#3b82f6;border:2px solid #3b82f6;flex-shrink:0}
+.tc-name{font-size:14px;font-weight:700;color:#fff;margin-bottom:2px}
+.tc-sub{font-size:12px;color:rgba(255,255,255,.35)}
+
+/* ── COMMENTS ── */
+.comments-section{margin-top:4px}
+.comments-hd{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.comments-hd h3{font-size:16px;font-weight:800;color:#fff}
+.ccount-badge{background:rgba(99,102,241,.15);color:#818cf8;border:1px solid rgba(99,102,241,.25);padding:2px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.comment-input-wrap{display:flex;gap:10px;margin-bottom:20px;align-items:flex-start}
+.comment-avatar{width:36px;height:36px;border-radius:50%;background:rgba(59,130,246,.12);border:1.5px solid rgba(59,130,246,.25);color:#3b82f6;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0}
+.comment-box{flex:1}
+.comment-ta{width:100%;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.09);border-radius:12px;color:#fff;font-size:13px;font-family:'Tajawal',sans-serif;padding:10px 13px;outline:none;resize:none;transition:all .2s;min-height:42px;max-height:120px;overflow:hidden}
+.comment-ta::placeholder{color:rgba(255,255,255,.25)}
+.comment-ta:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.1);background:rgba(255,255,255,.07)}
+.comment-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;display:none}
+.cbtn-cancel{padding:6px 14px;border-radius:8px;background:transparent;border:none;color:rgba(255,255,255,.4);font-size:13px;font-weight:600;font-family:'Tajawal',sans-serif;cursor:pointer;transition:color .2s}
+.cbtn-cancel:hover{color:#fff}
+.cbtn-send{padding:6px 16px;border-radius:8px;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;border:none;font-size:13px;font-weight:700;font-family:'Tajawal',sans-serif;cursor:pointer;transition:all .2s}
+.cbtn-send:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.cbtn-send:disabled{opacity:.5;cursor:not-allowed}
+
+/* comment item */
+.comment-item{display:flex;gap:10px;margin-bottom:16px;opacity:0;transform:translateY(8px);transition:all .3s}
+.comment-item.vis{opacity:1;transform:translateY(0)}
+.ci-avatar{width:34px;height:34px;border-radius:50%;background:rgba(99,102,241,.12);border:1.5px solid rgba(99,102,241,.2);color:#818cf8;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
+.ci-body{flex:1}
+.ci-name{font-size:12px;font-weight:700;color:rgba(255,255,255,.7);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.ci-time{font-size:10px;color:rgba(255,255,255,.25);font-weight:400}
+.ci-text{font-size:13px;color:rgba(255,255,255,.82);line-height:1.6;word-break:break-word}
+.no-comments{text-align:center;padding:32px 0;color:rgba(255,255,255,.22);font-size:13px}
+.login-prompt{text-align:center;padding:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;margin-bottom:16px;color:rgba(255,255,255,.35);font-size:13px}
+.login-prompt a{color:#60a5fa;text-decoration:none}
+
+/* ── RIGHT SIDEBAR ── */
+.sidebar{background:rgba(255,255,255,.022);border-right:1px solid rgba(255,255,255,.06);padding:20px 14px 40px;overflow-y:auto;position:sticky;top:62px;height:calc(100vh - 62px)}
+@media(max-width:900px){.sidebar{position:static;height:auto;border-right:none;border-top:1px solid rgba(255,255,255,.06);padding:16px}}
+.sb-title{font-size:14px;font-weight:800;color:rgba(255,255,255,.6);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.sb-title svg{width:16px;height:16px}
+.sb-list{display:flex;flex-direction:column;gap:8px}
+@media(max-width:900px){.sb-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}}
+
+/* sidebar video card */
+.sv-card{display:flex;gap:10px;padding:10px;border-radius:12px;cursor:pointer;transition:background .2s;text-decoration:none;border:1.5px solid transparent}
+.sv-card:hover{background:rgba(255,255,255,.06)}
+.sv-card.active{background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.25)}
+.sv-thumb{width:100px;min-width:100px;height:60px;border-radius:8px;background:#0b1628;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(255,255,255,.06);flex-shrink:0}
+.sv-thumb svg{width:22px;height:22px;opacity:.3}
+.sv-info{flex:1;min-width:0}
+.sv-title{font-size:12px;font-weight:700;color:#fff;line-height:1.4;margin-bottom:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sv-grade{font-size:11px;color:rgba(255,255,255,.3)}
+.sv-card.active .sv-title{color:#60a5fa}
+
+/* ── VIEWERS MODAL ── */
+.viewers-overlay{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.82);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s}
+.viewers-overlay.open{opacity:1;pointer-events:all}
+.viewers-box{background:#0b1628;border:1px solid rgba(139,92,246,.2);border-radius:20px;padding:28px;max-width:440px;width:100%;max-height:80vh;overflow:hidden;display:flex;flex-direction:column;transform:scale(.92) translateY(14px);transition:transform .28s cubic-bezier(.16,1,.3,1)}
+.viewers-overlay.open .viewers-box{transform:scale(1) translateY(0)}
+.vbox-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.vbox-title{font-size:17px;font-weight:800;color:#fff;display:flex;align-items:center;gap:9px}
+.vbox-title svg{width:18px;height:18px;stroke:#a78bfa}
+.vbox-close{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.06);border:none;cursor:pointer;color:rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;transition:all .2s;font-size:16px}
+.vbox-close:hover{background:rgba(239,68,68,.14);color:#f87171}
+.vbox-list{overflow-y:auto;flex:1}
+.viewer-row{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:10px;transition:background .15s}
+.viewer-row:hover{background:rgba(255,255,255,.04)}
+.viewer-rank{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+.rank-1{background:rgba(234,179,8,.15);color:#eab308;border:1.5px solid rgba(234,179,8,.3)}
+.rank-2{background:rgba(148,163,184,.12);color:#94a3b8;border:1.5px solid rgba(148,163,184,.25)}
+.rank-3{background:rgba(180,83,9,.12);color:#c2410c;border:1.5px solid rgba(180,83,9,.25)}
+.rank-n{background:rgba(255,255,255,.06);color:rgba(255,255,255,.35);border:1.5px solid rgba(255,255,255,.1)}
+.viewer-name{flex:1;font-size:13px;font-weight:600;color:#fff}
+.viewer-time{font-size:11px;color:rgba(255,255,255,.28)}
+.vbox-empty{text-align:center;padding:40px;color:rgba(255,255,255,.25);font-size:13px}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.vinfo{animation:fadeUp .5s .1s both}
+.actions-bar{animation:fadeUp .5s .18s both}
+.teacher-card{animation:fadeUp .5s .24s both}
+.comments-section{animation:fadeUp .5s .3s both}
+
+/* scrollbar */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:10px}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <a href="javascript:history.back()" class="nav-back">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+    رجوع
+  </a>
+  <span class="nav-title">{{ item.title }}</span>
+  <img src="{{ url_for('static', filename='logo.png') }}" class="nav-logo" alt="Class Box">
+</nav>
+
+<div class="page">
+  <!-- ── LEFT ── -->
+  <div class="left-col">
+
+    <!-- VIDEO PLAYER -->
+    <div class="vp-wrap" id="vp-wrap">
+      <video id="vid" preload="metadata" playsinline webkit-playsinline x-webkit-airplay="allow">
+        <source src="/stream/{{ item.id }}">
+        متصفحك لا يدعم تشغيل الفيديو.
+      </video>
+      <div class="vp-center-btn" id="vp-center">
+        <svg id="vp-center-icon" width="28" height="28" viewBox="0 0 24 24" fill="#fff"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      </div>
+      <div class="vp-gradient"></div>
+      <div class="vp-controls" dir="ltr">
+        <!-- progress -->
+        <div class="vp-progress" id="vp-progress">
+          <div class="vp-buffered" id="vp-buffered"></div>
+          <div class="vp-played"   id="vp-played"></div>
+          <div class="vp-thumb"    id="vp-thumb"></div>
+          <div class="vp-time-tip" id="vp-tip"></div>
+        </div>
+        <!-- bottom row -->
+        <div class="vp-row">
+          <button class="vp-btn" id="vp-play" title="تشغيل / إيقاف">
+            <svg id="play-icon" viewBox="0 0 24 24" fill="#fff"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </button>
+          <button class="vp-btn" id="vp-skip-b" title="للخلف 10 ثانية">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>
+          </button>
+          <button class="vp-btn" id="vp-skip-f" title="للأمام 10 ثانية">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+          </button>
+          <span class="vp-time" id="vp-time">0:00 / 0:00</span>
+          <div class="vp-spacer"></div>
+          <div class="vp-vol-wrap">
+            <button class="vp-btn" id="vp-mute" title="كتم الصوت">
+              <svg id="vol-icon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            </button>
+            <input class="vp-vol" type="range" id="vp-vol" min="0" max="1" step="0.02" value="1">
+          </div>
+          <select class="vp-speed" id="vp-speed">
+            <option value="0.5">0.5x</option>
+            <option value="0.75">0.75x</option>
+            <option value="1" selected>1x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">2x</option>
+          </select>
+          <button class="vp-btn" id="vp-fs" title="ملء الشاشة">
+            <svg id="fs-icon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIDEO INFO -->
+    <div class="vinfo">
+      <h1 class="vinfo-title">{{ item.title }}</h1>
+      <div class="vinfo-meta">
+        <span class="vinfo-grade">{{ item.grade }}</span>
+        <span class="vinfo-date">{{ item.created_at }}</span>
+      </div>
+    </div>
+
+    <!-- ACTIONS BAR -->
+    <div class="actions-bar">
+      <!-- Like -->
+      <button class="react-btn {% if user_reaction=='like' %}like-active{% endif %}" id="like-btn" onclick="react('like')">
+        <svg viewBox="0 0 24 24" fill="{% if user_reaction=='like' %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+        <span id="like-count">{{ inter.likes | length }}</span>
+      </button>
+
+      <!-- Dislike -->
+      <button class="react-btn {% if user_reaction=='dislike' %}dislike-active{% endif %}" id="dislike-btn" onclick="react('dislike')">
+        <svg viewBox="0 0 24 24" fill="{% if user_reaction=='dislike' %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>
+        <span id="dislike-count">{{ inter.dislikes | length }}</span>
+      </button>
+
+      <div class="divider"></div>
+
+      <!-- Views -->
+      <div class="views-stat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span id="views-count">{{ inter.views | length }}</span>
+        <span style="font-size:12px;color:rgba(255,255,255,.3)">مشاهدة</span>
+      </div>
+
+      {% if is_teacher_owner or is_admin %}
+      <button class="viewers-btn" onclick="openViewers()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        المشاهدون
+      </button>
+      {% endif %}
+    </div>
+
+    <!-- TEACHER CARD -->
+    {% if teacher %}
+    <a href="/teacher/{{ teacher.username }}" class="teacher-card">
+      {% if teacher.teacher_image %}
+      <img src="{{ url_for('static',filename='teacher_images/'+teacher.teacher_image) }}" class="tc-photo" alt="{{ teacher.username }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="tc-avatar" style="display:none">{{ teacher.username[0] }}</div>
+      {% else %}
+      <div class="tc-avatar">{{ teacher.username[0] }}</div>
+      {% endif %}
+      <div>
+        <div class="tc-name">{{ teacher.username }}</div>
+        <div class="tc-sub">المعلم · {{ teacher.stages | length }} مراحل</div>
+      </div>
+    </a>
+    {% endif %}
+
+    <!-- COMMENTS -->
+    <div class="comments-section">
+      <div class="comments-hd">
+        <h3>التعليقات</h3>
+        <span class="ccount-badge" id="ccount-badge">{{ inter.comments | length }}</span>
+      </div>
+
+      {% if user %}
+      <div class="comment-input-wrap">
+        <div class="comment-avatar">{{ user.username[0] }}</div>
+        <div class="comment-box">
+          <textarea class="comment-ta" id="comment-ta" placeholder="أضف تعليقاً..." rows="1" oninput="autoResize(this);showActions()" onfocus="showActions()"></textarea>
+          <div class="comment-actions" id="c-actions">
+            <button class="cbtn-cancel" onclick="cancelComment()">إلغاء</button>
+            <button class="cbtn-send" id="c-send" onclick="submitComment()">تعليق</button>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="login-prompt">سجّل دخولك لتتمكن من التعليق — <a href="/login">تسجيل الدخول</a></div>
+      {% endif %}
+
+      <div id="comments-list">
+        {% for c in inter.comments | reverse %}
+        <div class="comment-item vis">
+          <div class="ci-avatar">{{ c.username[0] if c.username else '؟' }}</div>
+          <div class="ci-body">
+            <div class="ci-name">{{ c.username }} <span class="ci-time">{{ c.timestamp }}</span></div>
+            <div class="ci-text">{{ c.text }}</div>
+          </div>
+        </div>
+        {% else %}
+        <div class="no-comments" id="no-comments-msg">لا توجد تعليقات بعد — كن أول من يعلّق!</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SIDEBAR ── -->
+  <div class="sidebar">
+    <div class="sb-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="14" rx="2"/><line x1="7" y1="21" x2="17" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      فيديوهات {{ teacher.username if teacher else '' }}
+    </div>
+    <div class="sb-list">
+      {% for v in teacher_videos %}
+      <a href="/video/{{ v.id }}" class="sv-card {% if v.id == item.id %}active{% endif %}">
+        <div class="sv-thumb">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+        <div class="sv-info">
+          <div class="sv-title">{{ v.title }}</div>
+          <div class="sv-grade">{{ v.grade }} · {{ v.created_at }}</div>
+        </div>
+      </a>
+      {% else %}
+      <div style="color:rgba(255,255,255,.2);font-size:13px;text-align:center;padding:20px">لا توجد فيديوهات أخرى</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- ── VIEWERS MODAL ── -->
+<div class="viewers-overlay" id="viewers-overlay">
+  <div class="viewers-box">
+    <div class="vbox-head">
+      <div class="vbox-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        قائمة المشاهدين
+      </div>
+      <button class="vbox-close" onclick="closeViewers()">✕</button>
+    </div>
+    <div class="vbox-list" id="viewers-list">
+      <div style="text-align:center;padding:30px;color:rgba(255,255,255,.3);font-size:13px">جاري التحميل...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CONTENT_ID = "{{ item.id }}";
+const IS_LOGGED  = {{ 'true' if user else 'false' }};
+let curReaction  = "{{ user_reaction }}";
+
+/* ══════════════ CUSTOM VIDEO PLAYER ══════════════ */
+const vid     = document.getElementById('vid');
+const wrap    = document.getElementById('vp-wrap');
+const playBtn = document.getElementById('vp-play');
+const playIc  = document.getElementById('play-icon');
+const center  = document.getElementById('vp-center');
+const centerIc= document.getElementById('vp-center-icon');
+const progress= document.getElementById('vp-progress');
+const buffered= document.getElementById('vp-buffered');
+const played  = document.getElementById('vp-played');
+const thumb   = document.getElementById('vp-thumb');
+const tip     = document.getElementById('vp-tip');
+const timeLbl = document.getElementById('vp-time');
+const volSldr = document.getElementById('vp-vol');
+const muteBtn = document.getElementById('vp-mute');
+const volIc   = document.getElementById('vol-icon');
+const speedSl = document.getElementById('vp-speed');
+const fsBtn   = document.getElementById('vp-fs');
+const fsIc    = document.getElementById('fs-icon');
+
+let seeking=false, viewRecorded=false, ctrlTimer=null;
+
+function fmt(s){s=Math.floor(s);const m=Math.floor(s/60);return m+':'+(s%60<10?'0':'')+s%60}
+
+function updateBar(){
+  if(!vid.duration||seeking)return;
+  const pct=(vid.currentTime/vid.duration)*100;
+  played.style.width=pct+'%';
+  thumb.style.left=pct+'%';
+  timeLbl.textContent=fmt(vid.currentTime)+' / '+fmt(vid.duration);
+  if(vid.buffered.length){
+    buffered.style.width=(vid.buffered.end(vid.buffered.length-1)/vid.duration*100)+'%';
+  }
+  if(!viewRecorded && vid.currentTime>8){
+    viewRecorded=true;
+    fetch(`/api/video/view/${CONTENT_ID}`,{method:'POST'})
+      .then(r=>r.json()).then(d=>{if(d.views!==undefined)document.getElementById('views-count').textContent=d.views});
+  }
+}
+vid.addEventListener('timeupdate',updateBar);
+vid.addEventListener('loadedmetadata',()=>timeLbl.textContent='0:00 / '+fmt(vid.duration));
+
+/* play / pause */
+function flashCenter(paused){
+  centerIc.innerHTML=paused
+    ?'<polygon points="5 3 19 12 5 21 5 3"/>'
+    :'<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+  center.classList.remove('flash');
+  void center.offsetWidth;
+  center.classList.add('flash');
+}
+function setPaused(p){
+  if(p){
+    playIc.innerHTML='<polygon points="5 3 19 12 5 21 5 3"/>';
+  } else {
+    playIc.innerHTML='<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+  }
+}
+vid.addEventListener('play', ()=>setPaused(false));
+vid.addEventListener('pause',()=>setPaused(true));
+playBtn.addEventListener('click',()=>{vid.paused?vid.play():vid.pause();flashCenter(vid.paused)});
+wrap.addEventListener('click',e=>{if(e.target===vid){vid.paused?vid.play():vid.pause();flashCenter(vid.paused)}});
+
+/* auto-hide controls */
+function showCtrl(){
+  wrap.classList.add('show-ctrl');
+  clearTimeout(ctrlTimer);
+  // only auto-hide while playing; keep visible when paused
+  if(!vid.paused){
+    ctrlTimer=setTimeout(()=>wrap.classList.remove('show-ctrl'),3000);
+  }
+}
+function hideCtrl(){
+  clearTimeout(ctrlTimer);
+  wrap.classList.remove('show-ctrl');
+}
+// desktop: mousemove shows controls
+wrap.addEventListener('mousemove',showCtrl);
+// keep controls visible when paused
+vid.addEventListener('pause',()=>{clearTimeout(ctrlTimer);wrap.classList.add('show-ctrl')});
+vid.addEventListener('play',()=>{ctrlTimer=setTimeout(()=>wrap.classList.remove('show-ctrl'),3000)});
+// mobile: tap toggles controls visibility (not play/pause)
+let lastTap=0;
+wrap.addEventListener('touchend',e=>{
+  const now=Date.now();
+  const gap=now-lastTap;
+  lastTap=now;
+  // double-tap seeks
+  if(gap<300 && gap>0){clearTimeout(ctrlTimer);return;}
+  // single tap: toggle controls
+  if(wrap.classList.contains('show-ctrl')){
+    hideCtrl();
+  } else {
+    showCtrl();
+  }
+},{passive:true});
+
+/* skip */
+document.getElementById('vp-skip-b').addEventListener('click',()=>{vid.currentTime=Math.max(0,vid.currentTime-10)});
+document.getElementById('vp-skip-f').addEventListener('click',()=>{vid.currentTime=Math.min(vid.duration||0,vid.currentTime+10)});
+
+/* progress seek */
+function seekTo(e){
+  const r=progress.getBoundingClientRect();
+  const pct=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+  vid.currentTime=pct*(vid.duration||0);
+  played.style.width=pct*100+'%';
+  thumb.style.left=pct*100+'%';
+}
+progress.addEventListener('mousedown',e=>{seeking=true;seekTo(e)});
+document.addEventListener('mousemove',e=>{
+  if(seeking)seekTo(e);
+  const r=progress.getBoundingClientRect();
+  if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top-10&&e.clientY<=r.bottom+10){
+    const pct=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+    tip.style.left=pct*100+'%';
+    tip.textContent=fmt(pct*(vid.duration||0));
+    tip.style.display='block';
+    thumb.style.left=pct*100+'%';
+  } else {tip.style.display='none'}
+});
+document.addEventListener('mouseup',()=>{seeking=false});
+
+/* volume */
+volSldr.addEventListener('input',()=>{vid.volume=volSldr.value;updateVolIcon()});
+muteBtn.addEventListener('click',()=>{vid.muted=!vid.muted;volSldr.value=vid.muted?0:vid.volume;updateVolIcon()});
+function updateVolIcon(){
+  const v=vid.muted||vid.volume==0;
+  volIc.innerHTML=v
+    ?'<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>'
+    :'<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+}
+
+/* speed */
+speedSl.addEventListener('change',()=>{vid.playbackRate=parseFloat(speedSl.value)});
+
+/* fullscreen */
+fsBtn.addEventListener('click',()=>{
+  if(!document.fullscreenElement){wrap.requestFullscreen()}
+  else{document.exitFullscreen()}
+});
+document.addEventListener('fullscreenchange',()=>{
+  const fs=!!document.fullscreenElement;
+  fsIc.innerHTML=fs
+    ?'<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>'
+    :'<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>';
+});
+
+/* keyboard */
+document.addEventListener('keydown',e=>{
+  if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;
+  if(e.code==='Space'){e.preventDefault();vid.paused?vid.play():vid.pause();flashCenter(vid.paused)}
+  if(e.code==='ArrowLeft'){vid.currentTime=Math.max(0,vid.currentTime-10)}
+  if(e.code==='ArrowRight'){vid.currentTime=Math.min(vid.duration||0,vid.currentTime+10)}
+  if(e.code==='ArrowUp'){vid.volume=Math.min(1,vid.volume+0.1);volSldr.value=vid.volume;updateVolIcon()}
+  if(e.code==='ArrowDown'){vid.volume=Math.max(0,vid.volume-0.1);volSldr.value=vid.volume;updateVolIcon()}
+  if(e.code==='KeyF'){fsBtn.click()}
+  if(e.code==='KeyM'){muteBtn.click()}
+});
+
+/* ══════════════ REACTIONS ══════════════ */
+function react(action){
+  if(!IS_LOGGED){alert('سجّل دخولك أولاً للتفاعل مع الفيديو');return}
+  const newAction = curReaction===action ? 'none' : action;
+  fetch(`/api/video/react/${CONTENT_ID}`,{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({action:newAction})
+  }).then(r=>r.json()).then(d=>{
+    if(!d.success)return;
+    curReaction=d.reaction;
+    document.getElementById('like-count').textContent=d.likes;
+    document.getElementById('dislike-count').textContent=d.dislikes;
+    const lb=document.getElementById('like-btn'), db=document.getElementById('dislike-btn');
+    lb.classList.toggle('like-active',d.reaction==='like');
+    db.classList.toggle('dislike-active',d.reaction==='dislike');
+    /* update fill */
+    lb.querySelector('svg').setAttribute('fill',d.reaction==='like'?'currentColor':'none');
+    db.querySelector('svg').setAttribute('fill',d.reaction==='dislike'?'currentColor':'none');
+    /* bounce */
+    const btn=action==='like'?lb:db;
+    btn.style.transform='scale(1.18)';
+    setTimeout(()=>btn.style.transform='',200);
+  });
+}
+
+/* ══════════════ COMMENTS ══════════════ */
+function autoResize(el){el.style.height='auto';el.style.height=el.scrollHeight+'px'}
+function showActions(){document.getElementById('c-actions').style.display='flex'}
+function cancelComment(){
+  document.getElementById('comment-ta').value='';
+  document.getElementById('comment-ta').style.height='';
+  document.getElementById('c-actions').style.display='none';
+}
+function submitComment(){
+  const ta=document.getElementById('comment-ta');
+  const text=ta.value.trim();
+  if(!text)return;
+  const btn=document.getElementById('c-send');
+  btn.disabled=true;btn.textContent='جاري الإرسال...';
+  fetch(`/api/video/comment/${CONTENT_ID}`,{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({text})
+  }).then(r=>r.json()).then(d=>{
+    btn.disabled=false;btn.textContent='تعليق';
+    if(!d.success)return;
+    cancelComment();
+    const list=document.getElementById('comments-list');
+    const noMsg=document.getElementById('no-comments-msg');
+    if(noMsg)noMsg.remove();
+    const div=document.createElement('div');
+    div.className='comment-item';
+    div.innerHTML=`
+      <div class="ci-avatar">${d.comment.username[0]||'؟'}</div>
+      <div class="ci-body">
+        <div class="ci-name">${d.comment.username} <span class="ci-time">${d.comment.timestamp}</span></div>
+        <div class="ci-text">${d.comment.text.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+      </div>`;
+    list.prepend(div);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>div.classList.add('vis')));
+    document.getElementById('ccount-badge').textContent=d.total;
+  });
+}
+
+/* ══════════════ VIEWERS MODAL ══════════════ */
+function openViewers(){
+  document.getElementById('viewers-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  fetch(`/api/video/viewers/${CONTENT_ID}`)
+    .then(r=>r.json()).then(d=>{
+      const list=document.getElementById('viewers-list');
+      if(!d.success||!d.viewers.length){list.innerHTML='<div class="vbox-empty">لا أحد شاهد الفيديو بعد</div>';return}
+      list.innerHTML=d.viewers.map((v,i)=>{
+        const rc=i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-n';
+        const lbl=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
+        const dt=new Date(v.timestamp).toLocaleString('ar-EG',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+        return`<div class="viewer-row">
+          <div class="viewer-rank ${rc}">${lbl}</div>
+          <div class="viewer-name">${v.username}</div>
+          <div class="viewer-time">${dt}</div>
+        </div>`;
+      }).join('');
+    });
+}
+function closeViewers(){document.getElementById('viewers-overlay').classList.remove('open');document.body.style.overflow=''}
+document.getElementById('viewers-overlay').addEventListener('click',e=>{if(e.target===document.getElementById('viewers-overlay'))closeViewers()});
+</script>
+</body>
+</html>

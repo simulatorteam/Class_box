@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Box - إنشاء حساب جديد</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+
+        body {
+            min-height: 100vh;
+            background: #f8faff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 16px;
+        }
+
+        .page-wrapper {
+            display: flex;
+            width: 100%;
+            max-width: 980px;
+            min-height: 620px;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(59, 130, 246, 0.12);
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* ===== SIDE PANEL ===== */
+        .side-panel {
+            width: 360px;
+            flex-shrink: 0;
+            background: linear-gradient(160deg, #1e3a5f 0%, #3b82f6 55%, #6366f1 100%);
+            padding: 48px 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .side-panel::before {
+            content: '';
+            position: absolute;
+            top: -80px; left: -80px;
+            width: 300px; height: 300px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 50%;
+        }
+
+        .side-panel::after {
+            content: '';
+            position: absolute;
+            bottom: -60px; right: -60px;
+            width: 250px; height: 250px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+        }
+
+        .side-logo {
+            height: 52px;
+            object-fit: contain;
+            position: relative;
+            z-index: 1;
+        }
+
+        .side-content { position: relative; z-index: 1; }
+
+        .side-content h2 {
+            font-size: 26px;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+
+        .side-content p {
+            font-size: 15px;
+            color: rgba(255,255,255,0.72);
+            line-height: 1.7;
+        }
+
+        .side-features { position: relative; z-index: 1; }
+
+        .side-feature {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .side-feature-icon {
+            width: 36px; height: 36px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .side-feature span {
+            font-size: 14px;
+            color: rgba(255,255,255,0.85);
+            font-weight: 500;
+        }
+
+        .side-login {
+            position: relative; z-index: 1;
+            font-size: 14px;
+            color: rgba(255,255,255,0.65);
+            text-align: center;
+        }
+
+        .side-login a {
+            color: #fff;
+            font-weight: 700;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(255,255,255,0.4);
+            padding-bottom: 1px;
+        }
+
+        /* ===== FORM PANEL ===== */
+        .form-panel {
+            flex: 1;
+            background: #fff;
+            padding: 40px 44px;
+            overflow-y: auto;
+        }
+
+        .form-header {
+            margin-bottom: 28px;
+        }
+
+        .form-header h3 {
+            font-size: 22px;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 4px;
+        }
+
+        .form-header p {
+            font-size: 14px;
+            color: #94a3b8;
+        }
+
+        /* ── progress bar ── */
+        .progress-wrap { margin-bottom: 26px; }
+        .progress-meta {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 8px;
+        }
+        .progress-pct {
+            font-size: 12px; font-weight: 700; color: #3b82f6;
+            transition: color .3s;
+        }
+        .progress-pct.done { color: #22c55e; }
+        .progress-fields { font-size: 11px; color: #94a3b8; }
+        .progress-track {
+            height: 6px; background: #e2e8f0;
+            border-radius: 10px; overflow: hidden;
+            position: relative;
+        }
+        .progress-fill {
+            height: 100%; width: 0%; border-radius: 10px;
+            background: linear-gradient(90deg, #3b82f6, #6366f1);
+            transition: width .4s cubic-bezier(.16,1,.3,1), background .4s;
+            position: relative;
+        }
+        .progress-fill::after {
+            content: '';
+            position: absolute; right: 0; top: 0; bottom: 0; width: 24px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,.35));
+            border-radius: 0 10px 10px 0;
+        }
+
+        /* ── password strength ── */
+        .strength-wrap { margin-top: 6px; }
+        .strength-bars {
+            display: flex; gap: 4px; margin-bottom: 4px;
+        }
+        .strength-seg {
+            flex: 1; height: 3px; border-radius: 3px;
+            background: #e2e8f0; transition: background .3s;
+        }
+        .strength-seg.s1 { background: #ef4444; }
+        .strength-seg.s2 { background: #f59e0b; }
+        .strength-seg.s3 { background: #3b82f6; }
+        .strength-seg.s4 { background: #22c55e; }
+        .strength-label { font-size: 11px; color: #94a3b8; transition: color .3s; }
+        .strength-label.s1 { color: #ef4444; }
+        .strength-label.s2 { color: #f59e0b; }
+        .strength-label.s3 { color: #3b82f6; }
+        .strength-label.s4 { color: #22c55e; }
+
+        /* ── subject select ── */
+        .subject-select-wrap { position: relative; }
+        .subject-select-wrap select { background-image: none; }
+        .custom-subject-wrap { margin-top: 8px; }
+        .custom-subject-wrap input { font-size: 13px; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group.full { grid-column: 1 / -1; }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="tel"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'Tajawal', sans-serif;
+            color: #1e293b;
+            background: #f8fafc;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #3b82f6;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+        }
+
+        .error-active input,
+        .error-active select {
+            border-color: #ef4444;
+            background: #fff5f5;
+        }
+
+        .error-text {
+            font-size: 12px;
+            color: #ef4444;
+            font-weight: 500;
+            min-height: 16px;
+        }
+
+        /* phone row */
+        .phone-row { display: flex; gap: 8px; }
+        .phone-row select { width: 130px; flex-shrink: 0; }
+        .phone-row input { flex: 1; }
+
+        /* radio */
+        .radio-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .radio-card {
+            flex: 1;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f8fafc;
+            font-size: 14px;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        .radio-card:has(input:checked) {
+            border-color: #3b82f6;
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .radio-card input { accent-color: #3b82f6; width: 16px; height: 16px; }
+
+        /* date row */
+        .date-row { display: flex; gap: 8px; }
+        .date-row input { text-align: center; }
+
+        /* password wrapper */
+        .pw-wrapper { position: relative; }
+        .pw-wrapper input { padding-left: 46px; }
+        .pw-toggle {
+            position: absolute;
+            left: 12px; top: 50%;
+            transform: translateY(-50%);
+            width: 30px; height: 30px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: #94a3b8;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .pw-toggle:hover { background: #f1f5f9; color: #3b82f6; }
+        .pw-toggle svg { transition: all 0.2s; }
+        .eye-open  { display: block; }
+        .eye-close { display: none; }
+        .pw-toggle.active .eye-open  { display: none; }
+        .pw-toggle.active .eye-close { display: block; }
+
+        /* file input */
+        .file-label {
+            border: 1.5px dashed #cbd5e1;
+            border-radius: 10px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .file-label:hover { border-color: #3b82f6; color: #3b82f6; background: #eff6ff; }
+        .file-label input { display: none; }
+
+        .hidden { display: none !important; }
+
+        /* submit */
+        .btn-submit {
+            grid-column: 1 / -1;
+            margin-top: 8px;
+            padding: 14px;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: 'Tajawal', sans-serif;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: 0 4px 14px rgba(59,130,246,0.35);
+        }
+
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(59,130,246,0.45); }
+        .btn-submit:active { transform: translateY(0); }
+        .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        /* shake */
+        @keyframes shake {
+            0%,100% { transform: translateX(0); }
+            20%      { transform: translateX(-8px); }
+            40%      { transform: translateX(8px); }
+            60%      { transform: translateX(-5px); }
+            80%      { transform: translateX(5px); }
+        }
+
+        .shake { animation: shake 0.45s ease; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 720px) {
+            .side-panel { display: none; }
+            .form-panel { padding: 32px 20px; }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="page-wrapper">
+
+    <!-- الجانب الأيسر -->
+    <div class="side-panel">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Class Box" class="side-logo">
+
+        <div class="side-content">
+            <h2>انضم إلى مجتمع التعلّم الذكي</h2>
+            <p>سجّل حسابك الآن وابدأ رحلتك في منصة Class Box — مساحتك التعليمية الرقمية المتكاملة.</p>
+        </div>
+
+        <div class="side-features">
+            <div class="side-feature">
+                <div class="side-feature-icon">📚</div>
+                <span>آلاف المواد والدورات المتاحة</span>
+            </div>
+            <div class="side-feature">
+                <div class="side-feature-icon">🎯</div>
+                <span>متابعة تقدمك الدراسي لحظة بلحظة</span>
+            </div>
+            <div class="side-feature">
+                <div class="side-feature-icon">💬</div>
+                <span>تواصل مباشر مع أفضل المعلمين</span>
+            </div>
+        </div>
+
+        <div class="side-login">
+            عندك حساب بالفعل؟ <a href="/login">تسجيل الدخول</a>
+        </div>
+    </div>
+
+    <!-- الجانب الأيمن (النموذج) -->
+    <div class="form-panel">
+        <div class="form-header">
+            <h3>إنشاء حساب جديد</h3>
+            <p>أدخل بياناتك بدقة للانضمام إلى المنصة</p>
+        </div>
+
+        <div class="progress-wrap">
+            <div class="progress-meta">
+                <span class="progress-pct" id="pg-pct">0% مكتمل</span>
+                <span class="progress-fields" id="pg-fields">0 / 8 حقل</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="pg-fill"></div>
+            </div>
+        </div>
+
+        <form id="registerForm" enctype="multipart/form-data">
+            <div class="form-grid">
+
+                <!-- الاسم -->
+                <div class="form-group full" id="group_username">
+                    <label>الاسم الكامل (ثلاثي)</label>
+                    <input type="text" name="username" placeholder="مثال: أحمد محمد علي">
+                    <span class="error-text"></span>
+                </div>
+
+                <!-- البريد -->
+                <div class="form-group full" id="group_email">
+                    <label>البريد الإلكتروني</label>
+                    <input type="email" name="email" placeholder="example@gmail.com">
+                    <span class="error-text"></span>
+                </div>
+
+                <!-- الهاتف -->
+                <div class="form-group full" id="group_phone">
+                    <label>رقم الهاتف</label>
+                    <div class="phone-row">
+                        <select name="phone_code" id="phoneCode">
+                            <option value="+20">🇪🇬 (+20)</option>
+                            <option value="+966">🇸🇦 (+966)</option>
+                            <option value="+971">🇦🇪 (+971)</option>
+                            <option value="+964">🇮🇶 (+964)</option>
+                        </select>
+                        <input type="tel" name="phone" placeholder="رقم الهاتف">
+                    </div>
+                    <span class="error-text"></span>
+                </div>
+
+                <!-- الجنس -->
+                <div class="form-group" id="group_gender">
+                    <label>الجنس</label>
+                    <div class="radio-row">
+                        <label class="radio-card">
+                            <input type="radio" name="gender" value="male"> ذكر
+                        </label>
+                        <label class="radio-card">
+                            <input type="radio" name="gender" value="female"> أنثى
+                        </label>
+                    </div>
+                    <span class="error-text"></span>
+                </div>
+
+                <!-- تاريخ الميلاد -->
+                <div class="form-group" id="group_birth_date">
+                    <label>تاريخ الميلاد</label>
+                    <div class="date-row">
+                        <input type="number" name="birth_day"   placeholder="يوم"  min="1"    max="31">
+                        <input type="number" name="birth_month" placeholder="شهر"  min="1"    max="12">
+                        <input type="number" name="birth_year"  placeholder="سنة"  min="1920" max="2026">
+                    </div>
+                    <span class="error-text"></span>
+                </div>
+
+                <!-- نوع الحساب -->
+                <div class="form-group full" id="group_account_type">
+                    <label>نوع الحساب</label>
+                    <div class="radio-row">
+                        <label class="radio-card">
+                            <input type="radio" name="account_type" value="student" id="typeStudent" checked> 🎓 حساب طالب
+                        </label>
+                        <label class="radio-card">
+                            <input type="radio" name="account_type" value="teacher" id="typeTeacher"> 🏫 حساب معلم
+                        </label>
+                    </div>
+                    <span class="error-text"></span>
+                </div>
+
+                <!-- المادة الدراسية للمعلم -->
+                <div class="form-group full hidden" id="group_subject">
+                    <label>المادة الدراسية التي تُدرِّسها</label>
+                    <div class="subject-select-wrap">
+                        <select name="subject" id="subjectSelect" onchange="onSubjectChange()">
+                            <option value="">— اختر المادة —</option>
+                            <option value="اللغة العربية">اللغة العربية</option>
+                            <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
+                            <option value="اللغة الفرنسية">اللغة الفرنسية</option>
+                            <option value="الرياضيات">الرياضيات</option>
+                            <option value="الفيزياء">الفيزياء</option>
+                            <option value="الكيمياء">الكيمياء</option>
+                            <option value="الأحياء">الأحياء</option>
+                            <option value="العلوم">العلوم</option>
+                            <option value="التاريخ">التاريخ</option>
+                            <option value="الجغرافيا">الجغرافيا</option>
+                            <option value="الدراسات الاجتماعية">الدراسات الاجتماعية</option>
+                            <option value="التربية الدينية">التربية الدينية</option>
+                            <option value="الحاسب الآلي">الحاسب الآلي</option>
+                            <option value="التربية البدنية">التربية البدنية</option>
+                            <option value="التربية الفنية">التربية الفنية</option>
+                            <option value="التربية الموسيقية">التربية الموسيقية</option>
+                            <option value="الاقتصاد">الاقتصاد</option>
+                            <option value="أخرى">أخرى (اكتب اسمها)</option>
+                        </select>
+                    </div>
+                    <div class="custom-subject-wrap hidden" id="custom-subject-wrap">
+                        <input type="text" name="custom_subject" id="customSubject" placeholder="اكتب اسم المادة..." oninput="updateProgress()">
+                    </div>
+                    <span class="error-text"></span>
+                </div>
+
+                <!-- صورة المعلم (مخفية) -->
+                <div class="form-group full hidden" id="group_teacher_image">
+                    <label>الصورة الشخصية</label>
+                    <label class="file-label">
+                        <input type="file" name="teacher_image" accept="image/*" id="fileInput">
+                        <span id="fileText">📎 اضغط لرفع صورتك الشخصية</span>
+                    </label>
+                    <span class="error-text"></span>
+                </div>
+
+                <!-- المراحل الدراسية للمعلم -->
+                <div class="form-group full hidden" id="group_teacher_stages">
+                    <label>أنا أُدرِّس في:</label>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                        <label class="radio-card" style="flex:none;">
+                            <input type="checkbox" name="teacher_stages" value="primary" id="stage_primary" onchange="toggleStage('primary')"> 🏫 الابتدائية
+                        </label>
+                        <label class="radio-card" style="flex:none;">
+                            <input type="checkbox" name="teacher_stages" value="middle" id="stage_middle" onchange="toggleStage('middle')"> 📖 الإعدادية
+                        </label>
+                        <label class="radio-card" style="flex:none;">
+                            <input type="checkbox" name="teacher_stages" value="high" id="stage_high" onchange="toggleStage('high')"> 🎓 الثانوية
+                        </label>
+                        <label class="radio-card" style="flex:none;">
+                            <input type="checkbox" name="teacher_stages" value="university" id="stage_university" onchange="toggleStage('university')"> 🏛️ الجامعية
+                        </label>
+                    </div>
+                    <span class="error-text" id="err_teacher_stages"></span>
+                </div>
+
+                <!-- صفوف الابتدائية -->
+                <div class="form-group full hidden" id="group_classes_primary">
+                    <label>الصفوف في الابتدائية:</label>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        {% for grade in stages.primary.grades %}
+                        <label style="display:flex;align-items:center;gap:5px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px;color:#475569;transition:all .2s;">
+                            <input type="checkbox" name="classes_primary" value="{{ grade }}" style="accent-color:#3b82f6;"> {{ grade }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <span class="error-text" id="err_classes_primary"></span>
+                </div>
+
+                <!-- صفوف الإعدادية -->
+                <div class="form-group full hidden" id="group_classes_middle">
+                    <label>الصفوف في الإعدادية:</label>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        {% for grade in stages.middle.grades %}
+                        <label style="display:flex;align-items:center;gap:5px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px;color:#475569;transition:all .2s;">
+                            <input type="checkbox" name="classes_middle" value="{{ grade }}" style="accent-color:#8b5cf6;"> {{ grade }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <span class="error-text" id="err_classes_middle"></span>
+                </div>
+
+                <!-- صفوف الثانوية -->
+                <div class="form-group full hidden" id="group_classes_high">
+                    <label>الصفوف في الثانوية:</label>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        {% for grade in stages.high.grades %}
+                        <label style="display:flex;align-items:center;gap:5px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px;color:#475569;transition:all .2s;">
+                            <input type="checkbox" name="classes_high" value="{{ grade }}" style="accent-color:#06b6d4;"> {{ grade }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <span class="error-text" id="err_classes_high"></span>
+                </div>
+
+                <!-- صفوف الجامعية -->
+                <div class="form-group full hidden" id="group_classes_university">
+                    <label>الصفوف في الجامعية:</label>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        {% for grade in stages.university.grades %}
+                        <label style="display:flex;align-items:center;gap:5px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px;color:#475569;transition:all .2s;">
+                            <input type="checkbox" name="classes_university" value="{{ grade }}" style="accent-color:#10b981;"> {{ grade }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <span class="error-text" id="err_classes_university"></span>
+                </div>
+
+                <!-- كلمة المرور -->
+                <div class="form-group" id="group_password">
+                    <label>كلمة المرور</label>
+                    <div class="pw-wrapper">
+                        <input type="password" name="password" id="passwordField" placeholder="••••••••" oninput="checkStrength(this.value);updateProgress()">
+                        <button type="button" class="pw-toggle" id="togglePw" title="إظهار / إخفاء">
+                            <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg class="eye-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                        </button>
+                    </div>
+                    <div class="strength-wrap" id="strength-wrap" style="display:none">
+                        <div class="strength-bars">
+                            <div class="strength-seg" id="ss1"></div>
+                            <div class="strength-seg" id="ss2"></div>
+                            <div class="strength-seg" id="ss3"></div>
+                            <div class="strength-seg" id="ss4"></div>
+                        </div>
+                        <span class="strength-label" id="strength-lbl"></span>
+                    </div>
+                    <span class="error-text"></span>
+                </div>
+
+                <!-- تأكيد كلمة المرور -->
+                <div class="form-group" id="group_confirm_password">
+                    <label>تأكيد كلمة المرور</label>
+                    <div class="pw-wrapper">
+                        <input type="password" name="confirm_password" id="confirmField" placeholder="••••••••">
+                        <button type="button" class="pw-toggle" id="toggleConfirm" title="إظهار / إخفاء">
+                            <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg class="eye-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                        </button>
+                    </div>
+                    <span class="error-text"></span>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submitBtn">إنشاء الحساب</button>
+
+                <div style="grid-column:1/-1; text-align:center; margin-top:4px; font-size:14px; color:#64748b;">
+                    لديك حساب بالفعل؟
+                    <a href="/login" style="color:#3b82f6; font-weight:700; text-decoration:none; margin-right:4px;">تسجيل الدخول</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    /* ═══════ TEACHER FIELDS TOGGLE ═══════ */
+    const teacherGroups = ['group_subject','group_teacher_image','group_teacher_stages'];
+
+    document.querySelectorAll('input[name="account_type"]').forEach(r => {
+        r.addEventListener('change', () => {
+            const isTeacher = document.getElementById('typeTeacher').checked;
+            teacherGroups.forEach(id => {
+                document.getElementById(id).classList.toggle('hidden', !isTeacher);
+            });
+            if (!isTeacher) {
+                ['primary','middle','high','university'].forEach(s => {
+                    document.getElementById(`stage_${s}`).checked = false;
+                    document.getElementById(`group_classes_${s}`).classList.add('hidden');
+                });
+            }
+            updateProgress();
+        });
+    });
+
+    function toggleStage(stage) {
+        const checked = document.getElementById(`stage_${stage}`).checked;
+        document.getElementById(`group_classes_${stage}`).classList.toggle('hidden', !checked);
+        updateProgress();
+    }
+
+    /* ═══════ SUBJECT ═══════ */
+    function onSubjectChange() {
+        const val = document.getElementById('subjectSelect').value;
+        const customWrap = document.getElementById('custom-subject-wrap');
+        customWrap.classList.toggle('hidden', val !== 'أخرى');
+        updateProgress();
+    }
+
+    /* ═══════ PASSWORD TOGGLE ═══════ */
+    const togglePw = document.getElementById('togglePw');
+    const pwField  = document.getElementById('passwordField');
+    togglePw.addEventListener('click', () => {
+        const isHidden = pwField.type === 'password';
+        pwField.type = isHidden ? 'text' : 'password';
+        togglePw.classList.toggle('active', isHidden);
+        pwField.focus();
+    });
+
+    const toggleConfirm = document.getElementById('toggleConfirm');
+    const confirmField  = document.getElementById('confirmField');
+    toggleConfirm.addEventListener('click', () => {
+        const isHidden = confirmField.type === 'password';
+        confirmField.type = isHidden ? 'text' : 'password';
+        toggleConfirm.classList.toggle('active', isHidden);
+        confirmField.focus();
+    });
+
+    document.getElementById('fileInput').addEventListener('change', e => {
+        const name = e.target.files[0]?.name || 'اضغط لرفع صورتك';
+        document.getElementById('fileText').textContent = '✅ ' + name;
+        updateProgress();
+    });
+
+    /* ═══════ PASSWORD STRENGTH ═══════ */
+    const strengthLevels = [
+        {label:'ضعيفة جداً', cls:'s1'},
+        {label:'ضعيفة',      cls:'s2'},
+        {label:'متوسطة',     cls:'s3'},
+        {label:'قوية',       cls:'s4'},
+    ];
+    function checkStrength(pw) {
+        const wrap = document.getElementById('strength-wrap');
+        if (!pw) { wrap.style.display='none'; return; }
+        wrap.style.display = 'block';
+        let score = 0;
+        if (pw.length >= 8)  score++;
+        if (/[A-Z]/.test(pw)) score++;
+        if (/[0-9]/.test(pw)) score++;
+        if (/[^A-Za-z0-9]/.test(pw)) score++;
+        const lvl = Math.max(score - 1, 0);
+        const {label, cls} = strengthLevels[lvl];
+        for (let i = 1; i <= 4; i++) {
+            const seg = document.getElementById('ss'+i);
+            seg.className = 'strength-seg';
+            if (i <= score) seg.classList.add(cls);
+        }
+        const lbl = document.getElementById('strength-lbl');
+        lbl.className = 'strength-label ' + cls;
+        lbl.textContent = 'قوة كلمة المرور: ' + label;
+    }
+
+    /* ═══════ PROGRESS BAR ═══════ */
+    function val(name) {
+        const el = document.querySelector(`[name="${name}"]`);
+        return el ? el.value.trim() : '';
+    }
+    function checked(name) {
+        return !!document.querySelector(`input[name="${name}"]:checked`);
+    }
+
+    function updateProgress() {
+        const isTeacher = document.getElementById('typeTeacher').checked;
+        const fields = [
+            !!val('username'),
+            !!val('email'),
+            !!val('phone'),
+            checked('gender'),
+            !!(val('birth_day') && val('birth_month') && val('birth_year')),
+            true, // account_type always selected
+            !!val('password'),
+            !!val('confirm_password'),
+        ];
+
+        if (isTeacher) {
+            const subVal = document.getElementById('subjectSelect').value;
+            const customVal = document.getElementById('customSubject').value.trim();
+            const subjectOk = subVal && subVal !== '' && (subVal !== 'أخرى' || customVal);
+            fields.push(subjectOk);
+            fields.push(!!document.querySelector('input[name="teacher_stages"]:checked'));
+            fields.push(!!document.getElementById('fileInput').files[0]);
+        }
+
+        const total  = fields.length;
+        const filled = fields.filter(Boolean).length;
+        const pct    = Math.round((filled / total) * 100);
+
+        const fill  = document.getElementById('pg-fill');
+        const label = document.getElementById('pg-pct');
+        const sub   = document.getElementById('pg-fields');
+
+        fill.style.width = pct + '%';
+        label.textContent = pct + '% مكتمل';
+        sub.textContent   = filled + ' / ' + total + ' حقل';
+
+        label.classList.toggle('done', pct === 100);
+        if (pct === 100) {
+            fill.style.background = 'linear-gradient(90deg, #22c55e, #10b981)';
+        } else if (pct >= 60) {
+            fill.style.background = 'linear-gradient(90deg, #3b82f6, #6366f1)';
+        } else {
+            fill.style.background = 'linear-gradient(90deg, #3b82f6, #6366f1)';
+        }
+    }
+
+    /* hook all inputs to progress */
+    document.getElementById('registerForm').addEventListener('input',  updateProgress);
+    document.getElementById('registerForm').addEventListener('change', updateProgress);
+    updateProgress();
+
+    /* ═══════ SUBMIT ═══════ */
+    document.getElementById('registerForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        document.querySelectorAll('.form-group').forEach(g => {
+            g.classList.remove('error-active');
+            const et = g.querySelector('.error-text');
+            if (et) et.innerText = '';
+        });
+
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = true;
+        btn.textContent = 'جاري التحقق...';
+
+        /* دمج المادة الدراسية في الفورم */
+        const fd = new FormData(e.target);
+        const subjectVal = document.getElementById('subjectSelect').value;
+        if (subjectVal === 'أخرى') {
+            fd.set('subject', document.getElementById('customSubject').value.trim());
+        } else {
+            fd.set('subject', subjectVal);
+        }
+
+        const res  = await fetch('/api/register', { method: 'POST', body: fd });
+        const data = await res.json();
+
+        if (!data.success) {
+            btn.disabled = false;
+            btn.textContent = 'إنشاء الحساب';
+            document.querySelector('.page-wrapper').classList.add('shake');
+            setTimeout(() => document.querySelector('.page-wrapper').classList.remove('shake'), 450);
+            for (const [k, v] of Object.entries(data.errors || {})) {
+                if (k === 'teacher_stages') {
+                    const grp = document.getElementById('group_teacher_stages');
+                    if (grp) { grp.classList.add('error-active'); document.getElementById('err_teacher_stages').innerText = v; }
+                    continue;
+                }
+                if (k.startsWith('classes_')) {
+                    const stage = k.replace('classes_', '');
+                    const el  = document.getElementById(`err_classes_${stage}`);
+                    const grp = document.getElementById(`group_classes_${stage}`);
+                    if (el)  el.innerText = v;
+                    if (grp) grp.classList.add('error-active');
+                    continue;
+                }
+                const grp = document.getElementById(`group_${k}`);
+                if (grp) { grp.classList.add('error-active'); const et=grp.querySelector('.error-text'); if(et) et.innerText=v; }
+            }
+        } else {
+            window.location.href = '/creating-account';
+        }
+    });
+</script>
+</body>
+</html>

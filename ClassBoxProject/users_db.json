@@ -1,0 +1,32 @@
+[
+  {
+    "username": "شريف الباز حرمي",
+    "email": "omarfarhat243@gmail.com",
+    "phone": "01011287104",
+    "gender": "male",
+    "birth_date": "1984-4-10",
+    "account_type": "teacher",
+    "password_hash": "bef516992cbf9eb643bdb2f1c8e06f4bffbb35216d77848031dbc470627158eb",
+    "stages": [
+      "primary",
+      "middle"
+    ],
+    "classes": {
+      "primary": [
+        "الأول الابتدائي",
+        "الثاني الابتدائي",
+        "الثالث الابتدائي",
+        "الرابع الابتدائي",
+        "الخامس الابتدائي",
+        "السادس الابتدائي"
+      ],
+      "middle": [
+        "الأول الإعدادي",
+        "الثاني الإعدادي",
+        "الثالث الإعدادي"
+      ]
+    },
+    "teacher_image": "8400a97b0c4b9660a1f44cc2644e6682.jpg",
+    "subject": "اللغة العربية"
+  }
+]

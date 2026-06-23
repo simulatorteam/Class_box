@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Class Box — {{ grade_class or stage_info.label }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Tajawal',sans-serif}
+body{min-height:100vh;background:#050b1a;color:#e2e8f0;overflow-x:hidden}
+#particles{position:fixed;inset:0;pointer-events:none;z-index:0}
+:root{
+  {% if stage=='primary'   %}--c:#3b82f6;--cb:rgba(59,130,246,.1);--cg:rgba(59,130,246,.12);--cs:rgba(59,130,246,.18);
+  {% elif stage=='middle'  %}--c:#8b5cf6;--cb:rgba(139,92,246,.1);--cg:rgba(139,92,246,.12);--cs:rgba(139,92,246,.18);
+  {% elif stage=='high'    %}--c:#06b6d4;--cb:rgba(6,182,212,.1); --cg:rgba(6,182,212,.12); --cs:rgba(6,182,212,.18);
+  {% else                  %}--c:#10b981;--cb:rgba(16,185,129,.1);--cg:rgba(16,185,129,.12);--cs:rgba(16,185,129,.18);
+  {% endif %}
+}
+.navbar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:66px;background:rgba(5,11,26,.9);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.06)}
+.nav-back{display:flex;align-items:center;gap:7px;color:rgba(255,255,255,.55);text-decoration:none;font-size:13px;font-weight:600;transition:color .2s}
+.nav-back:hover{color:#fff}
+.nav-title{font-size:15px;font-weight:800;color:#fff}
+.nav-logo{height:32px;object-fit:contain}
+.main{position:relative;z-index:1;padding-top:66px;min-height:100vh}
+
+/* HEADER */
+.page-hd{text-align:center;padding:50px 24px 28px;opacity:0;animation:fadeUp .55s .15s forwards}
+.hd-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 14px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:1.5px;background:var(--cb);color:var(--c);border:1px solid var(--cg);margin-bottom:12px}
+.hd-title{font-size:clamp(22px,4vw,34px);font-weight:900;color:#fff;margin-bottom:8px}
+.hd-sub{font-size:13px;color:rgba(255,255,255,.35)}
+
+/* SEARCH */
+.search-wrap{max-width:520px;margin:0 auto;padding:0 24px 28px;opacity:0;animation:fadeUp .55s .28s forwards}
+.search-inner{position:relative}
+.search-inner input{width:100%;padding:12px 44px 12px 16px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.09);border-radius:12px;color:#fff;font-size:14px;font-family:'Tajawal',sans-serif;outline:none;transition:all .22s}
+.search-inner input::placeholder{color:rgba(255,255,255,.28)}
+.search-inner input:focus{border-color:var(--c);box-shadow:0 0 0 3px var(--cg);background:rgba(255,255,255,.07)}
+.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.3)}
+
+/* GRID */
+.teachers-section{max-width:1060px;margin:0 auto;padding:0 24px 60px}
+.section-lbl{font-size:11px;font-weight:700;letter-spacing:2px;color:rgba(255,255,255,.3);margin-bottom:18px;opacity:0;animation:fadeUp .55s .38s forwards}
+.teachers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
+
+.tcard{display:block;text-decoration:none;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:28px 18px 22px;text-align:center;transition:all .3s cubic-bezier(.16,1,.3,1);opacity:0;transform:translateY(18px)}
+.tcard.vis{opacity:1;transform:translateY(0)}
+.tcard:hover{transform:translateY(-5px);border-color:var(--c);box-shadow:0 14px 36px var(--cs);background:rgba(255,255,255,.07)}
+.tcard-photo{width:76px;height:76px;border-radius:50%;object-fit:cover;margin:0 auto 14px;display:block;border:2px solid var(--c);box-shadow:0 0 0 4px var(--cb)}
+.tcard-avatar{width:76px;height:76px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;background:var(--cb);color:var(--c);border:2px solid var(--c);box-shadow:0 0 0 4px rgba(0,0,0,.2)}
+.tcard-name{font-size:14px;font-weight:700;color:#fff;line-height:1.4}
+.tcard-tag{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600;background:var(--cb);color:var(--c)}
+
+/* EMPTY */
+.empty{text-align:center;padding:80px 24px;opacity:0;animation:fadeUp .55s .5s forwards}
+.empty-icon{width:64px;height:64px;margin:0 auto 20px;opacity:.25;display:block}
+.empty-title{font-size:18px;font-weight:700;color:rgba(255,255,255,.4);margin-bottom:6px}
+.empty-sub{font-size:13px;color:rgba(255,255,255,.25)}
+
+.hidden{display:none!important}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){.navbar{padding:0 14px}.teachers-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<nav class="navbar">
+  <a href="/dashboard" class="nav-back">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+    الرئيسية
+  </a>
+  <span class="nav-title">{{ grade_class or ('المرحلة ' + stage_info.label) }}</span>
+  <img src="{{ url_for('static', filename='logo.png') }}" class="nav-logo" alt="Class Box">
+</nav>
+
+<main class="main">
+  <div class="page-hd">
+    <div class="hd-badge">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/></svg>
+      المرحلة {{ stage_info.label }}
+    </div>
+    <h1 class="hd-title">{{ grade_class or ('مدرسو ' + stage_info.label) }}</h1>
+    <p class="hd-sub">{% if grade_class %}مدرسو {{ grade_class }} — اختر معلمك للاطلاع على موادّه{% else %}اختر المدرس المناسب{% endif %}</p>
+  </div>
+
+  <div class="search-wrap">
+    <div class="search-inner">
+      <input id="searchInput" type="text" placeholder="ابحث بالاسم أو المادة (مثال: رياضيات)...">
+      <span class="search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+    </div>
+  </div>
+
+  <div class="teachers-section">
+    {% if teachers %}
+    <p class="section-lbl">المعلمون المتاحون — {{ teachers|length }} معلم</p>
+    <div class="teachers-grid" id="grid">
+      {% for t in teachers %}
+      <a href="/teacher/{{ t.username }}" class="tcard"
+         data-name="{{ t.username }}"
+         data-subject="{{ t.subject or '' }}">
+        {% if t.teacher_image %}
+        <img src="{{ url_for('static', filename='teacher_images/'+t.teacher_image) }}"
+             class="tcard-photo" alt="{{ t.username }}"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="tcard-avatar" style="display:none">{{ t.username[0] }}</div>
+        {% else %}
+        <div class="tcard-avatar">{{ t.username[0] }}</div>
+        {% endif %}
+        <div class="tcard-name">{{ t.username }}</div>
+        <span class="tcard-tag">{% if t.subject %}{{ t.subject }}{% else %}معلم{% endif %}</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+      <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <h2 class="empty-title">لا يوجد مدرسون مسجلون حتى الآن</h2>
+      <p class="empty-sub">لم يُسجَّل أي معلم في هذا الصف بعد</p>
+    </div>
+    {% endif %}
+  </div>
+</main>
+
+<script>
+const c=document.getElementById('particles'),x=c.getContext('2d');
+let W=c.width=innerWidth,H=c.height=innerHeight;
+window.addEventListener('resize',()=>{W=c.width=innerWidth;H=c.height=innerHeight});
+const pts=Array.from({length:40},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+.3,vx:(Math.random()-.5)*.24,vy:(Math.random()-.5)*.24,a:Math.random()*.35+.1}));
+(function f(){x.clearRect(0,0,W,H);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;x.beginPath();x.arc(p.x,p.y,p.r,0,Math.PI*2);x.fillStyle=`rgba(99,130,246,${p.a})`;x.fill()});requestAnimationFrame(f)})();
+document.querySelectorAll('.tcard').forEach((c,i)=>setTimeout(()=>c.classList.add('vis'),600+i*70));
+const si=document.getElementById('searchInput');
+if(si)si.addEventListener('input',()=>{
+  const q=si.value.trim().toLowerCase();
+  let visible=0;
+  document.querySelectorAll('.tcard').forEach(c=>{
+    const match=!q||(c.dataset.name||'').toLowerCase().includes(q)||(c.dataset.subject||'').toLowerCase().includes(q);
+    c.classList.toggle('hidden',!match);
+    if(match)visible++;
+  });
+  const lbl=document.querySelector('.section-lbl');
+  if(lbl)lbl.textContent='المعلمون المتاحون — '+visible+' معلم';
+});
+</script>
+</body>
+</html>

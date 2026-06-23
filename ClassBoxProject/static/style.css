@@ -1,0 +1,396 @@
+/* إعدادات الخطوط والألوان العامة للموقع المشرق */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* ستايل صفحة الانميشن (خلفية مشرقة ونظيفة) */
+.splash-body {
+    background: radial-gradient(circle, #ffffff 0%, #f4f7f9 100%);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.splash-container {
+    text-align: center;
+}
+
+/* انميشن النبض الاحترافي للوجو */
+.pulse-logo {
+    width: 180px;
+    height: auto;
+    margin-bottom: 20px;
+    animation: pulseAnimation 2s infinite ease-in-out;
+}
+
+.splash-text {
+    color: #1e293b;
+    font-size: 24px;
+    margin-bottom: 15px;
+    font-weight: 600;
+}
+
+/* خط تحميل سفلي جمالي عشان المستخدم يحس بالوقت */
+.loader-bar {
+    width: 150px;
+    height: 4px;
+    background-color: #e2e8f0;
+    margin: 0 auto;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+}
+
+.loader-bar::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #3b82f6, #10b981);
+    animation: loadingProgress 10s linear forwards;
+}
+
+/* --- ستايل صفحة الترحيب (Light Mode الاحترافي) --- */
+.welcome-body {
+    background-color: #f8fafc;
+    color: #0f172a;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: welcomeFadeIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* إنيميشن ظهور الصفحة الاحترافي */
+@keyframes welcomeFadeIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ستايل الهيدر العلوي */
+.main-header {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: transparent;
+}
+
+/* أزرار التنقل */
+.header-actions {
+    display: flex;
+    gap: 15px;
+}
+
+.btn {
+    padding: 10px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background-color: #2563eb;
+    color: #ffffff;
+    border: 1px solid #2563eb;
+}
+
+.btn-primary:hover {
+    background-color: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+.btn-secondary {
+    background-color: transparent;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
+
+.btn-secondary:hover {
+    background-color: #f1f5f9;
+    color: #0f172a;
+}
+
+/* لوجو الهيدر على الشمال */
+.nav-logo {
+    height: 45px;
+    width: auto;
+    display: block;
+}
+
+/* المحتوى المركزي في وسط الصفحة */
+.welcome-content {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.hero-section {
+    text-align: center;
+    max-width: 800px;
+}
+
+.hero-title {
+    font-size: 38px;
+    font-weight: 800;
+    color: #1e293b;
+    margin-bottom: 20px;
+    letter-spacing: -0.5px;
+}
+
+.hero-subtitle {
+    font-size: 18px;
+    line-height: 1.8;
+    color: #64748b;
+    margin-bottom: 40px;
+}
+
+/* بطاقات الميزات المضافة في المنتصف لمظهر احترافي */
+.hero-features {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.feature-card {
+    background-color: #ffffff;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    text-align: right;
+    flex: 1;
+    max-width: 350px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+.feature-card h3 {
+    font-size: 18px;
+    color: #0f172a;
+    margin-bottom: 10px;
+}
+
+.feature-card p {
+    font-size: 14px;
+    color: #64748b;
+    line-height: 1.6;
+}
+
+/* --- هنا حركات الانميشن (Keyframes) --- */
+
+/* انميشن النبض */
+@keyframes pulseAnimation {
+    0% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 0px rgba(59, 130, 246, 0));
+    }
+    50% {
+        transform: scale(1.05);
+        filter: drop-shadow(0 4px 12px rgba(59, 130, 246, 0.2));
+    }
+    100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 0px rgba(59, 130, 246, 0));
+    }
+}
+
+/* انميشن خط التحميل الـ 10 ثواني */
+@keyframes loadingProgress {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(0); }
+}
+
+/* --- ستايلات صفحة إنشاء الحساب والأنيميشن الاحترافي --- */
+.register-body {
+    background: #f1f5f9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 20px;
+    min-height: 100vh;
+}
+
+.register-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 550px;
+    padding: 40px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+    opacity: 0;
+    transform: scale(0.95);
+    animation: registerEntry 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes registerEntry {
+    to { opacity: 1; transform: scale(1); }
+}
+
+.register-card h2 { font-size: 24px; color: #0f172a; margin-bottom: 8px; text-align: center; }
+.register-card .subtitle { font-size: 14px; color: #64748b; text-align: center; margin-bottom: 30px; }
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+    text-align: right;
+}
+
+.form-group label { font-size: 14px; font-weight: 600; color: #334155; }
+.form-group input[type="text"],
+.form-group input[type="email"],
+.form-group input[type="tel"],
+.form-group input[type="password"],
+.form-group select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+    transition: all 0.2s ease;
+    background-color: #f8fafc;
+}
+
+.form-group input:focus, .form-group select:focus {
+    border-color: #2563eb;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* ستايلات التقسيمات الثنائية والثلاثية داخل الحقول */
+.phone-input-container, .radio-split, .date-split {
+    display: flex;
+    gap: 12px;
+}
+.date-split input { text-align: center; }
+
+.radio-label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    cursor: pointer;
+    background-color: #f8fafc;
+    font-size: 14px;
+}
+
+.password-wrapper { position: relative; width: 100%; }
+.toggle-password-btn {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #64748b;
+    cursor: pointer;
+}
+
+/* حماية الحقول المخفية والمعلنة */
+.hidden { display: none !important; }
+
+/* تأثيرات وألوان الأخطاء المعتمدة واهتزاز الواجهة */
+.error-text { font-size: 12px; color: #ef4444; font-weight: 500; display: none; }
+.error-active .error-text { display: block; }
+.error-active input { border-color: #ef4444 !important; background-color: #fef2f2 !important; }
+
+.shake-animation { animation: shakeEffect 0.4s ease-in-out; }
+@keyframes shakeEffect {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+}
+
+.btn-submit-form {
+    width: 100%;
+    padding: 14px;
+    background-color: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 10px;
+}
+.btn-submit-form:hover { background-color: #1d4ed8; }
+
+/* شاشة معالجة وإنشاء الحساب */
+.processing-body { background: #ffffff; height: 100vh; display: flex; justify-content: center; align-items: center; }
+.processing-container { text-align: center; }
+.processing-logo { width: 120px; height: auto; margin-bottom: 25px; }
+.status-loading { color: #2563eb; font-size: 22px; transition: color 0.3s; }
+.status-success { color: #10b981; font-size: 22px; transition: color 0.3s; }
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #2563eb;
+    border-radius: 50%;
+    margin: 20px auto 0;
+    animation: spin 1s linear infinite;
+}
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+/* لوحة التحكم */
+.dashboard-body { background: #f8fafc; height: 100vh; display: flex; justify-content: center; align-items: center; }
+.dashboard-wrapper { text-align: center; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+
+/* --- ستايلات صفحة تسجيل الدخول والأنيميشن الاحترافي --- */
+.login-body {
+    background: #f1f5f9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    height: 100vh;
+}
+
+.login-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 450px;
+    padding: 40px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+    opacity: 0;
+    transform: scale(0.95);
+    animation: loginEntry 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes loginEntry {
+    to { opacity: 1; transform: scale(1); }
+}
+
+.login-card h2 { font-size: 24px; color: #0f172a; margin-bottom: 8px; text-align: center; }
+.login-card .subtitle { font-size: 14px; color: #64748b; text-align: center; margin-bottom: 30px; }

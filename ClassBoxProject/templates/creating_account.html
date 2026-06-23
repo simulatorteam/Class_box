@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Box - جاري إنشاء الحساب</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+
+        body {
+            background: #050b1a;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+        }
+
+        /* خلفية متوهجة */
+        .bg-glow {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+        }
+        .bg-glow::before {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 700px; height: 700px;
+            background: radial-gradient(circle, rgba(59,130,246,0.13) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: breathe 4s ease-in-out infinite;
+        }
+        .bg-glow::after {
+            content: '';
+            position: absolute;
+            bottom: -10%; right: -10%;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(99,102,241,0.09) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        @keyframes breathe {
+            0%,100% { transform: translate(-50%,-50%) scale(1); }
+            50%      { transform: translate(-50%,-50%) scale(1.1); }
+        }
+
+        /* بارتيكل */
+        .particles { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+        .particle  { position: absolute; border-radius: 50%; opacity: 0; animation: floatUp linear infinite; }
+
+        @keyframes floatUp {
+            0%   { transform: translateY(100vh); opacity: 0; }
+            10%  { opacity: 0.7; }
+            90%  { opacity: 0.7; }
+            100% { transform: translateY(-120px); opacity: 0; }
+        }
+
+        /* المحتوى */
+        .card {
+            position: relative; z-index: 1;
+            display: flex; flex-direction: column;
+            align-items: center; text-align: center;
+            padding: 52px 48px;
+            max-width: 480px; width: 90%;
+            animation: fadeUp 0.7s cubic-bezier(0.16,1,0.3,1) forwards;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(28px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* حلقات اللوجو */
+        .logo-wrapper {
+            position: relative;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 36px;
+        }
+
+        .ring {
+            position: absolute; border-radius: 50%;
+            border: 1px solid rgba(59,130,246,0.2);
+            animation: ringPulse 3s ease-in-out infinite;
+        }
+        .ring:nth-child(1) { width: 160px; height: 160px; animation-delay: 0s; }
+        .ring:nth-child(2) { width: 210px; height: 210px; border-color: rgba(99,102,241,0.13); animation-delay: 0.5s; }
+        .ring:nth-child(3) { width: 260px; height: 260px; border-color: rgba(249,115,22,0.08); animation-delay: 1s; }
+
+        @keyframes ringPulse {
+            0%,100% { transform: scale(1); opacity: 0.5; }
+            50%      { transform: scale(1.06); opacity: 1; }
+        }
+
+        .logo-img {
+            width: 110px; height: 110px; object-fit: contain;
+            position: relative; z-index: 2;
+            filter: drop-shadow(0 0 24px rgba(59,130,246,0.45));
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%,100% { transform: translateY(0); }
+            50%      { transform: translateY(-10px); }
+        }
+
+        /* بادج الحالة */
+        .status-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            border-radius: 50px;
+            padding: 6px 18px;
+            font-size: 13px; font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 18px;
+            transition: all 0.5s ease;
+        }
+
+        .badge-loading {
+            background: rgba(59,130,246,0.12);
+            border: 1px solid rgba(59,130,246,0.25);
+            color: #60a5fa;
+        }
+
+        .badge-success {
+            background: rgba(34,197,94,0.12);
+            border: 1px solid rgba(34,197,94,0.3);
+            color: #4ade80;
+        }
+
+        .badge-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: currentColor;
+            animation: blink 1.2s ease infinite;
+        }
+
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.25} }
+
+        /* spinner أو check */
+        .icon-area {
+            width: 70px; height: 70px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 28px;
+            transition: all 0.5s ease;
+            background: rgba(59,130,246,0.1);
+            border: 1.5px solid rgba(59,130,246,0.25);
+        }
+
+        .icon-area.success-area {
+            background: rgba(34,197,94,0.12);
+            border-color: rgba(34,197,94,0.35);
+        }
+
+        .spinner-ring {
+            width: 36px; height: 36px;
+            border: 3px solid rgba(96,165,250,0.25);
+            border-top-color: #60a5fa;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .check-icon {
+            display: none;
+            stroke-dasharray: 30;
+            stroke-dashoffset: 30;
+        }
+
+        .check-icon.draw { animation: drawCheck 0.4s ease forwards; }
+
+        @keyframes spin      { to { transform: rotate(360deg); } }
+        @keyframes drawCheck { to { stroke-dashoffset: 0; } }
+
+        /* النص */
+        .main-title {
+            font-size: 30px; font-weight: 800; margin-bottom: 10px;
+            line-height: 1.25;
+            background: linear-gradient(135deg, #fff 0%, #93c5fd 60%, #a5b4fc 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            transition: all 0.5s;
+        }
+
+        .main-sub {
+            font-size: 15px; color: rgba(148,163,184,0.8); line-height: 1.7;
+            margin-bottom: 40px;
+            transition: all 0.5s;
+        }
+
+        /* خطوات */
+        .steps {
+            width: 100%; display: flex; flex-direction: column; gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .step {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            transition: all 0.4s ease;
+        }
+
+        .step.done {
+            background: rgba(34,197,94,0.07);
+            border-color: rgba(34,197,94,0.2);
+        }
+
+        .step.active {
+            background: rgba(59,130,246,0.08);
+            border-color: rgba(59,130,246,0.2);
+        }
+
+        .step-icon {
+            width: 30px; height: 30px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; flex-shrink: 0;
+            background: rgba(255,255,255,0.05);
+            color: rgba(148,163,184,0.5);
+            transition: all 0.4s;
+        }
+
+        .step.done   .step-icon { background: rgba(34,197,94,0.15);  color: #4ade80; }
+        .step.active .step-icon { background: rgba(59,130,246,0.15); color: #60a5fa; animation: pulse 1s ease infinite; }
+
+        @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
+
+        .step-label {
+            font-size: 14px; font-weight: 500;
+            color: rgba(148,163,184,0.5);
+            transition: color 0.4s;
+        }
+
+        .step.done   .step-label { color: #4ade80; }
+        .step.active .step-label { color: #93c5fd; }
+
+        .step-check { margin-right: auto; color: #4ade80; display: none; font-size: 16px; }
+        .step.done .step-check { display: block; }
+
+        /* progress bar */
+        .progress-track {
+            width: 100%; height: 3px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 10px; overflow: hidden;
+            margin-bottom: 14px;
+        }
+
+        .progress-fill {
+            height: 100%; width: 0%;
+            border-radius: 10px;
+            transition: width 0.6s ease;
+            box-shadow: 0 0 10px rgba(59,130,246,0.5);
+        }
+
+        .redirect-hint {
+            font-size: 13px; color: rgba(148,163,184,0.45);
+        }
+
+        .btn-go { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+<div class="particles" id="particles"></div>
+
+<div class="card">
+
+    <!-- اللوجو مع حلقات -->
+    <div class="logo-wrapper">
+        <div class="ring"></div>
+        <div class="ring"></div>
+        <div class="ring"></div>
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Class Box" class="logo-img">
+    </div>
+
+    <!-- بادج الحالة -->
+    <div class="status-badge badge-loading" id="statusBadge">
+        <span class="badge-dot"></span>
+        <span id="badgeText">جاري معالجة البيانات</span>
+    </div>
+
+    <!-- أيقونة spinner / check -->
+    <div class="icon-area" id="iconArea">
+        <div class="spinner-ring" id="spinnerEl"></div>
+        <svg id="checkEl" class="check-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+        </svg>
+    </div>
+
+    <h2 class="main-title" id="mainTitle">جاري إنشاء حسابك...</h2>
+    <p class="main-sub" id="mainSub">يرجى الانتظار، نقوم بإعداد مساحتك التعليمية الخاصة</p>
+
+    <!-- خطوات التقدم -->
+    <div class="steps">
+        <div class="step active" id="step1">
+            <div class="step-icon">①</div>
+            <div class="step-label">التحقق من البيانات</div>
+            <span class="step-check">✓</span>
+        </div>
+        <div class="step" id="step2">
+            <div class="step-icon">②</div>
+            <div class="step-label">إنشاء الحساب في النظام</div>
+            <span class="step-check">✓</span>
+        </div>
+        <div class="step" id="step3">
+            <div class="step-icon">③</div>
+            <div class="step-label">تجهيز لوحة التحكم</div>
+            <span class="step-check">✓</span>
+        </div>
+    </div>
+
+    <!-- بار التقدم -->
+    <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="redirect-hint" id="redirectHint">سيتم تحويلك تلقائياً بعد اكتمال الإعداد...</div>
+
+    <a href="/dashboard" class="btn-go" id="btnGo">
+        الذهاب للوحة التحكم
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
+</div>
+
+<script>
+    /* ===== بارتيكل ===== */
+    const colors = ['rgba(96,165,250,0.5)','rgba(167,139,250,0.45)','rgba(34,211,238,0.4)','rgba(249,115,22,0.35)'];
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 18; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 4 + 2;
+        p.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${Math.random()*10+8}s;animation-delay:${Math.random()*6}s;`;
+        container.appendChild(p);
+    }
+
+    /* ===== خطوات التقدم ===== */
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const step3 = document.getElementById('step3');
+    const fill  = document.getElementById('progressFill');
+    const badge = document.getElementById('statusBadge');
+    const badgeText = document.getElementById('badgeText');
+    const iconArea  = document.getElementById('iconArea');
+    const spinnerEl = document.getElementById('spinnerEl');
+    const checkEl   = document.getElementById('checkEl');
+    const mainTitle = document.getElementById('mainTitle');
+    const mainSub   = document.getElementById('mainSub');
+    const redirectHint = document.getElementById('redirectHint');
+    const btnGo = document.getElementById('btnGo');
+
+    const gradients = {
+        loading: 'linear-gradient(90deg, #3b82f6, #6366f1)',
+        success: 'linear-gradient(90deg, #22c55e, #10b981)',
+    };
+
+    fill.style.background = gradients.loading;
+    fill.style.width = '15%';
+
+    /* الخطوة الأولى: التحقق من البيانات ✓ */
+    setTimeout(() => {
+        step1.classList.remove('active');
+        step1.classList.add('done');
+        step2.classList.add('active');
+        fill.style.width = '45%';
+        badgeText.textContent = 'إنشاء الحساب في النظام';
+    }, 1000);
+
+    /* الخطوة الثانية: إنشاء الحساب ✓ */
+    setTimeout(() => {
+        step2.classList.remove('active');
+        step2.classList.add('done');
+        step3.classList.add('active');
+        fill.style.width = '75%';
+        badgeText.textContent = 'تجهيز لوحة التحكم';
+    }, 2200);
+
+    /* الخطوة الثالثة: تجهيز لوحة التحكم ✓ + نجاح */
+    setTimeout(() => {
+        step3.classList.remove('active');
+        step3.classList.add('done');
+        fill.style.width = '100%';
+        fill.style.background = gradients.success;
+
+        /* تبديل الـ badge للنجاح */
+        badge.classList.remove('badge-loading');
+        badge.classList.add('badge-success');
+        badgeText.textContent = 'تم إنشاء الحساب بنجاح!';
+
+        /* تبديل spinner → check */
+        iconArea.classList.add('success-area');
+        spinnerEl.style.display = 'none';
+        checkEl.style.display   = 'block';
+        setTimeout(() => checkEl.classList.add('draw'), 50);
+
+        /* تغيير النص */
+        mainTitle.style.background = 'linear-gradient(135deg, #fff 0%, #86efac 60%, #4ade80 100%)';
+        mainTitle.style.webkitBackgroundClip = 'text';
+        mainTitle.style.backgroundClip = 'text';
+        mainTitle.textContent = 'تم إنشاء حسابك بنجاح 🎉';
+        mainSub.textContent   = 'مرحباً بك في Class Box! يتم الآن تحويلك للوحة التحكم.';
+
+        redirectHint.textContent = 'سيتم التحويل خلال ثانيتين...';
+    }, 3600);
+
+    /* تحويل تلقائي */
+    setTimeout(() => { window.location.href = '/dashboard'; }, 5500);
+</script>
+</body>
+</html>
